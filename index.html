@@ -1110,6 +1110,49 @@
     .btn-pill-sm.dark { background: var(--ink); color: #F5F4F0; border-color: var(--ink); }
     .btn-pill-sm.del { flex: 0 0 auto; color: var(--danger); padding: 9px 13px; }
 
+    /* Segmented Control (for Preços & Dados sub-tabs) */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.2s var(--ease-smooth), color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(29, 34, 30, 0.08);
+    }
+    .cfg-subscreen { display: none; }
+    .cfg-subscreen.active { display: block; animation: screenIn 0.24s var(--ease-smooth) both; }
+
+    /* Pin star button in Preços */
+    .cfg-star-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #C7C6BF;
+      padding: 4px 5px;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), color 0.16s;
+    }
+    .cfg-star-btn.active { color: #C98A1A; }
+    .cfg-star-btn:active { transform: scale(1.25); }
+
     /* Config */
     .cfg-row {
       display: flex;
@@ -1278,70 +1321,101 @@
         <button class="sec-link" style="color:var(--danger);" onclick="confirmAction('Apagar histórico?', 'Todos os orçamentos salvos serão removidos deste celular.', clearHistoryConfirmed)">Limpar</button>
       </div>
       <div class="hist-kpi" id="histKpi"></div>
+
+      <div class="search-wrap" style="margin-bottom:10px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="histSearchInput" placeholder="Buscar por cliente, #número ou serviço..." oninput="onHistSearch()" />
+        <button type="button" class="search-clear" id="histSearchClear" onclick="clearHistSearch()" aria-label="Limpar busca">✕</button>
+      </div>
+
+      <div class="pill-row" id="histFilterPills" style="margin-bottom:12px;">
+        <button type="button" class="pill active" data-st="todos" onclick="setHistFilter('todos')">Todos</button>
+        <button type="button" class="pill" data-st="enviado" onclick="setHistFilter('enviado')">Enviados</button>
+        <button type="button" class="pill" data-st="fechado" onclick="setHistFilter('fechado')">Fechados</button>
+        <button type="button" class="pill" data-st="pago" onclick="setHistFilter('pago')">Pagos</button>
+      </div>
+
       <div id="historyList"></div>
     </section>
 
     <!-- ==================== TELA 3: CONFIG / PREÇOS ==================== -->
     <section id="screen-config" class="screen">
-      <div style="margin-bottom:16px;">
+      <div style="margin-bottom:14px;">
         <h1 class="greeting-name" style="font-size:26px;margin-bottom:2px;">Preços & Dados</h1>
-        <p class="greeting-caption">Tudo salvo com segurança neste celular</p>
+        <p class="greeting-caption">Organize sua tabela e configurações</p>
       </div>
 
-      <div class="card">
-        <div class="field">
-          <label for="cfgName">Nome profissional</label>
-          <input type="text" id="cfgName" />
+      <div class="seg-control">
+        <button type="button" class="seg-btn active" data-sub="tabela" onclick="switchCfgSub('tabela')">Tabela de Preços</button>
+        <button type="button" class="seg-btn" data-sub="dados" onclick="switchCfgSub('dados')">Meus Dados</button>
+      </div>
+
+      <!-- Sub-aba 1: Tabela de Preços escalável -->
+      <div id="cfg-sub-tabela" class="cfg-subscreen active">
+        <div class="search-wrap" style="margin-bottom:10px;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="cfgSearchInput" placeholder="Buscar serviço na tabela..." oninput="onCfgSearch()" />
+          <button type="button" class="search-clear" id="cfgSearchClear" onclick="clearCfgSearch()" aria-label="Limpar busca">✕</button>
         </div>
-        <div class="field">
-          <label for="cfgCity">Cidade / Região</label>
-          <input type="text" id="cfgCity" />
+
+        <div class="pill-row" id="cfgCatFilterPills" style="margin-bottom:12px;"></div>
+
+        <div class="sec-head" style="margin-top:4px;">
+          <span class="sec-link" id="cfgCountInfo" style="cursor:default;">0 serviços • ★ = Mais pedidos</span>
+          <button class="sec-link" style="color:var(--ink);font-weight:700;" onclick="openNewServiceModal()">+ Novo serviço</button>
         </div>
-        <div class="field">
-          <label for="cfgPix">Chave Pix (opcional — se vazio, não exibe)</label>
-          <input type="text" id="cfgPix" placeholder="CPF, celular ou e-mail" />
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+        <div class="card" id="cfgPriceList"></div>
+      </div>
+
+      <!-- Sub-aba 2: Meus Dados, Regras, Categorias & Backup -->
+      <div id="cfg-sub-dados" class="cfg-subscreen">
+        <div class="card">
           <div class="field">
-            <label for="cfgTravel">Desloc. (R$)</label>
-            <input type="number" id="cfgTravel" min="0" step="5" />
+            <label for="cfgName">Nome profissional</label>
+            <input type="text" id="cfgName" />
           </div>
           <div class="field">
-            <label for="cfgUrgent">Urgência (%)</label>
-            <input type="number" id="cfgUrgent" min="0" max="100" step="5" />
+            <label for="cfgCity">Cidade / Região</label>
+            <input type="text" id="cfgCity" />
           </div>
           <div class="field">
-            <label for="cfgMin">Mínimo (R$)</label>
-            <input type="number" id="cfgMin" min="0" step="5" />
+            <label for="cfgPix">Chave Pix (opcional — se vazio, não exibe)</label>
+            <input type="text" id="cfgPix" placeholder="CPF, celular ou e-mail" />
           </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+            <div class="field">
+              <label for="cfgTravel">Desloc. (R$)</label>
+              <input type="number" id="cfgTravel" min="0" step="5" />
+            </div>
+            <div class="field">
+              <label for="cfgUrgent">Urgência (%)</label>
+              <input type="number" id="cfgUrgent" min="0" max="100" step="5" />
+            </div>
+            <div class="field">
+              <label for="cfgMin">Mínimo (R$)</label>
+              <input type="number" id="cfgMin" min="0" step="5" />
+            </div>
+          </div>
+          <button class="btn-dark" style="width:100%;margin-top:14px;" onclick="saveSettings()">Salvar alterações</button>
         </div>
-        <button class="btn-dark" style="width:100%;margin-top:14px;" onclick="saveSettings()">Salvar alterações</button>
-      </div>
 
-      <div class="sec-head">
-        <h2 class="sec-title">Categorias</h2>
-        <button class="sec-link" style="color:var(--ink);" onclick="openNewCatModal()">+ Nova categoria</button>
-      </div>
-      <div class="card">
-        <div class="cat-chips-wrap" id="cfgCatList"></div>
-      </div>
-
-      <div class="sec-head">
-        <h2 class="sec-title">Tabela padrão (R$)</h2>
-        <div style="display:flex;gap:12px;">
-          <button class="sec-link" style="color:var(--ink);" onclick="openNewServiceModal()">+ Novo</button>
-          <button class="sec-link" style="color:var(--danger);" onclick="confirmAction('Restaurar padrão?', 'Os preços voltarão para a tabela base de Jijoca.', resetDefaultsConfirmed)">Restaurar</button>
+        <div class="sec-head">
+          <h2 class="sec-title">Categorias</h2>
+          <button class="sec-link" style="color:var(--ink);" onclick="openNewCatModal()">+ Nova categoria</button>
         </div>
-      </div>
-      <div class="card" id="cfgPriceList"></div>
+        <div class="card">
+          <div class="cat-chips-wrap" id="cfgCatList"></div>
+        </div>
 
-      <div class="sec-head">
-        <h2 class="sec-title">Backup</h2>
-      </div>
-      <div class="card" style="display:flex;gap:10px;">
-        <button class="btn-pill-sm" onclick="exportBackup()">Exportar backup</button>
-        <button class="btn-pill-sm" onclick="document.getElementById('backupFile').click()">Restaurar arquivo</button>
-        <input type="file" id="backupFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        <div class="sec-head">
+          <h2 class="sec-title">Backup e restauração</h2>
+          <button class="sec-link" style="color:var(--danger);" onclick="confirmAction('Restaurar padrão?', 'Os preços voltarão para a tabela base de Jijoca.', resetDefaultsConfirmed)">Restaurar padrão</button>
+        </div>
+        <div class="card" style="display:flex;gap:10px;">
+          <button class="btn-pill-sm" onclick="exportBackup()">Exportar backup</button>
+          <button class="btn-pill-sm" onclick="document.getElementById('backupFile').click()">Restaurar arquivo</button>
+          <input type="file" id="backupFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+        </div>
       </div>
     </section>
 
@@ -1710,6 +1784,9 @@
 
     let activeCat = categories[0] || 'Elétrica';
     let activeScreen = 'orcamento';
+    let histFilter = 'todos';
+    let cfgSub = 'tabela';
+    let cfgCatFilter = categories[0] || 'Elétrica';
     let prazo = 'A combinar';
     let cart = {};
     let extras = { travel: false, urgent: false, minFee: false };
@@ -1733,7 +1810,14 @@
     function mergeFeaturedMeta(list) {
       return list.map(s => {
         const def = DEFAULT_SERVICES.find(d => d.id === s.id);
-        return def ? { ...def, ...s, featured: def.featured, tone: def.tone, short: def.short } : s;
+        if (!def) return s;
+        return {
+          ...def,
+          ...s,
+          featured: s.featured !== undefined ? s.featured : def.featured,
+          tone: s.tone || def.tone,
+          short: s.short || def.short
+        };
       });
     }
 
@@ -2673,7 +2757,26 @@
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     }
 
-    // ==================== HISTÓRICO COM PIPELINE DE STATUS ====================
+    // ==================== HISTÓRICO COM BUSCA + FILTRO + PIPELINE ====================
+    function onHistSearch() {
+      const val = document.getElementById('histSearchInput').value;
+      document.getElementById('histSearchClear').classList.toggle('show', val.length > 0);
+      renderHistory();
+    }
+    function clearHistSearch() {
+      document.getElementById('histSearchInput').value = '';
+      document.getElementById('histSearchClear').classList.remove('show');
+      renderHistory();
+    }
+    function setHistFilter(st) {
+      haptic(6);
+      histFilter = st;
+      document.querySelectorAll('#histFilterPills .pill').forEach(p => {
+        p.classList.toggle('active', p.dataset.st === st);
+      });
+      renderHistory();
+    }
+
     function renderHistory() {
       const kpiEl = document.getElementById('histKpi');
       const totalSent = historyList.reduce((s, h) => s + Number(h.total || 0), 0);
@@ -2697,7 +2800,24 @@
         el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:34px 16px;font-size:13.5px;">Nenhum orçamento enviado ainda.<br>Quando você enviar pelo WhatsApp, ele fica salvo aqui.</div>';
         return;
       }
-      el.innerHTML = historyList.map(h => {
+
+      const q = (document.getElementById('histSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = historyList.filter(h => {
+        const st = h.status || 'enviado';
+        if (histFilter !== 'todos' && st !== histFilter) return false;
+        if (q) {
+          const hay = `${h.client || ''} ${h.code || ''} ${h.summary || ''} ${h.date || ''}`.toLowerCase();
+          return hay.includes(q);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:28px 16px;font-size:13.5px;">Nenhum orçamento encontrado para esse filtro.</div>';
+        return;
+      }
+
+      el.innerHTML = filtered.map(h => {
         const st = h.status || 'enviado';
         return `
           <div class="hist-card">
@@ -2784,7 +2904,92 @@
       });
     }
 
-    // ==================== CONFIG, NOVO SERVIÇO & BACKUP ====================
+    // ==================== CONFIG, SUB-ABAS, NOVO SERVIÇO & BACKUP ====================
+    function switchCfgSub(sub) {
+      haptic(6);
+      cfgSub = sub;
+      document.querySelectorAll('.seg-btn').forEach(b => b.classList.toggle('active', b.dataset.sub === sub));
+      document.querySelectorAll('.cfg-subscreen').forEach(s => s.classList.remove('active'));
+      document.getElementById('cfg-sub-' + sub).classList.add('active');
+      renderConfig();
+    }
+
+    function onCfgSearch() {
+      const val = document.getElementById('cfgSearchInput').value;
+      document.getElementById('cfgSearchClear').classList.toggle('show', val.length > 0);
+      renderConfigPriceList();
+    }
+
+    function clearCfgSearch() {
+      document.getElementById('cfgSearchInput').value = '';
+      document.getElementById('cfgSearchClear').classList.remove('show');
+      renderConfigPriceList();
+    }
+
+    function setCfgCat(cat) {
+      haptic(6);
+      cfgCatFilter = cat;
+      renderConfigPriceList();
+    }
+
+    function toggleFeatured(id) {
+      haptic(8);
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      s.featured = !s.featured;
+      if (s.featured && !s.tone) {
+        const tones = ['tone-sand', 'tone-sage', 'tone-dark'];
+        s.tone = tones[Math.floor(Math.random() * tones.length)];
+      }
+      saveJSON('orc_services_v1', services);
+      renderQuickCarousel();
+      renderConfigPriceList();
+      showToast(s.featured ? 'Fixado em Mais pedidos ★' : 'Removido de Mais pedidos');
+    }
+
+    function renderConfigPriceList() {
+      if (cfgCatFilter !== 'todas' && !categories.includes(cfgCatFilter)) {
+        cfgCatFilter = categories[0] || 'todas';
+      }
+
+      const pillsEl = document.getElementById('cfgCatFilterPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = [
+          `<button type="button" class="pill ${cfgCatFilter === 'todas' ? 'active' : ''}" onclick="setCfgCat('todas')">Todas</button>`,
+          ...categories.map(cat => `<button type="button" class="pill ${cfgCatFilter === cat ? 'active' : ''}" onclick="setCfgCat('${esc(cat)}')">${esc(cat)}</button>`),
+          `<button type="button" class="pill" style="border-style:dashed;" onclick="openNewCatModal()">+ Cat.</button>`
+        ].join('');
+      }
+
+      const q = (document.getElementById('cfgSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = services.filter(s => {
+        if (q) return s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+        if (cfgCatFilter === 'todas') return true;
+        return s.cat === cfgCatFilter;
+      });
+
+      const infoEl = document.getElementById('cfgCountInfo');
+      if (infoEl) infoEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'serviço' : 'serviços'} • ★ = Mais pedidos`;
+
+      const listEl = document.getElementById('cfgPriceList');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px 8px;font-size:13.5px;">Nenhum serviço nessa categoria. Toque em <strong>+ Novo serviço</strong>.</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => `
+        <div class="cfg-row">
+          <button class="cfg-star-btn ${s.featured ? 'active' : ''}" onclick="toggleFeatured('${esc(s.id)}')" title="Fixar em Mais pedidos">${s.featured ? '★' : '☆'}</button>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:700;">${esc(s.name)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(s.cat)} • por ${esc(s.unit)}</div>
+          </div>
+          <input type="number" value="${s.price}" min="0" step="1" onchange="updateDefaultPrice('${esc(s.id)}', this.value)" />
+          <button class="cfg-del-btn" title="Remover serviço" onclick="deleteDefaultService('${esc(s.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
     function renderConfig() {
       document.getElementById('cfgName').value = settings.name;
       document.getElementById('cfgCity').value = settings.city;
@@ -2800,16 +3005,7 @@
         </span>
       `).join('');
 
-      document.getElementById('cfgPriceList').innerHTML = services.map(s => `
-        <div class="cfg-row">
-          <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:700;">${esc(s.name)}</div>
-            <div style="font-size:12px;color:var(--muted);">${esc(s.cat)} • por ${esc(s.unit)}</div>
-          </div>
-          <input type="number" value="${s.price}" min="0" step="1" onchange="updateDefaultPrice('${esc(s.id)}', this.value)" />
-          <button class="cfg-del-btn" title="Remover serviço" onclick="deleteDefaultService('${esc(s.id)}')">✕</button>
-        </div>
-      `).join('');
+      renderConfigPriceList();
     }
 
     function saveSettings() {
