@@ -1,0 +1,2353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F4F0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Orçamentos — Carlos</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F5F4F0;
+      --surface: #FCFCFA;
+      --surface-soft: #EFECE6;
+      --surface-sage: #E9ECE4;
+      --ink: #1D221E;
+      --ink-soft: #4A504B;
+      --muted: #848881;
+      --border: #EAE7E0;
+      --sage-dot: #5E7C60;
+      --sage-badge-bg: #E6EDE5;
+      --sage-badge-text: #38533A;
+      --amber-badge-bg: #F6EED9;
+      --amber-badge-text: #7A540E;
+      --paid-badge-bg: #1D221E;
+      --paid-badge-text: #F5F4F0;
+      --sand-tint: #F1ECE1;
+      --wa-green: #229A52;
+      --wa-bubble: #EBF5EC;
+      --danger: #C53B3B;
+      --radius-lg: 22px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --shadow-soft: 0 2px 12px rgba(29, 34, 30, 0.04);
+      --shadow-float: 0 12px 32px rgba(29, 34, 30, 0.14);
+      --ease-spring: cubic-bezier(0.22, 1.18, 0.36, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(168px + var(--safe-bottom));
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 18px 24px;
+      position: relative;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; animation: screenIn 0.32s var(--ease-smooth) both; }
+
+    @keyframes screenIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes rowIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.72); opacity: 0.4; }
+      65% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes qtyBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes checkDraw {
+      from { stroke-dashoffset: 28; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes waveHello {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(16deg); }
+      40% { transform: rotate(-10deg); }
+      60% { transform: rotate(12deg); }
+      80% { transform: rotate(-4deg); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .wave-hand {
+      display: inline-block;
+      transform-origin: 70% 70%;
+      animation: waveHello 1.4s ease-in-out 0.35s 1;
+    }
+
+    /* Offline Pill */
+    .offline-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: var(--sand-tint);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      width: fit-content;
+    }
+    .offline-pill.show { display: inline-flex; }
+    .offline-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #B7791F;
+    }
+
+    /* Top editorial row */
+    .top-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .hand-note {
+      font-family: "Caveat", cursive, Georgia, serif;
+      font-size: 18px;
+      color: var(--ink-soft);
+      line-height: 1.05;
+      transform: rotate(-2deg);
+    }
+    .hand-note span {
+      display: inline-block;
+      border-bottom: 1.5px solid rgba(74, 80, 75, 0.55);
+      padding-bottom: 1px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 9px; }
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.15s var(--ease-spring);
+    }
+    .icon-circle:active { transform: scale(0.92); }
+    .avatar-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #F5F4F0;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s var(--ease-spring);
+    }
+    .avatar-circle:active { transform: scale(0.92); }
+
+    /* Greeting */
+    .greeting-block { margin-bottom: 16px; }
+    .greeting-sub {
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      margin: 0;
+      letter-spacing: -0.3px;
+    }
+    .greeting-name {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 3px;
+      letter-spacing: -0.9px;
+      line-height: 1.12;
+    }
+    .greeting-caption { font-size: 13px; color: var(--muted); margin: 0; }
+
+    /* Dark Atmospheric Hero Card */
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 20px 20px 18px;
+      color: #F7F7F4;
+      margin-bottom: 22px;
+      overflow: hidden;
+      background: linear-gradient(155deg, #272D28 0%, #3A433B 55%, #1D221E 100%);
+      box-shadow: 0 14px 28px rgba(29, 34, 30, 0.16);
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .hero-dunes {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+    .hero-content { position: relative; z-index: 2; }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+    .hero-eyebrow {
+      font-size: 12px;
+      color: rgba(247, 247, 244, 0.72);
+      font-weight: 500;
+      margin-bottom: 3px;
+    }
+    .hero-total {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-total.bump { animation: qtyBump 0.28s var(--ease-spring); }
+    .hero-meta { font-size: 12px; color: rgba(247, 247, 244, 0.76); margin-top: 4px; }
+    .hero-cta {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: transform 0.15s var(--ease-spring), background 0.15s;
+    }
+    .hero-cta:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.24); }
+    .hero-bar-track {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hero-bar-fill {
+      height: 100%;
+      width: 18%;
+      background: #F5F4F0;
+      border-radius: 999px;
+      transition: width 0.42s var(--ease-spring);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 20px 2px 11px;
+    }
+    .sec-title { font-size: 17px; font-weight: 700; color: var(--ink); margin: 0; letter-spacing: -0.3px; }
+    .sec-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Horizontal Carousel */
+    .quick-carousel {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      padding: 2px 2px 8px;
+      margin: 0 -2px 6px;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .quick-carousel::-webkit-scrollbar { display: none; }
+    .quick-card {
+      flex: 0 0 148px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: transform 0.18s var(--ease-spring), border-color 0.2s, background 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .quick-card:active { transform: scale(0.95); }
+    .quick-card.selected { border-color: #C4D0BE; background: var(--surface-sage); }
+    .quick-cover {
+      height: 66px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .quick-cover.tone-dark { background: linear-gradient(135deg, #252A26, #3C453D); color: #F5F4F0; }
+    .quick-cover.tone-sand { background: linear-gradient(135deg, #EFEAE0, #E3DBCD); color: var(--ink); }
+    .quick-cover.tone-sage { background: linear-gradient(135deg, #E2E9DF, #D2DEC9); color: #273A28; }
+    .quick-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(252, 252, 250, 0.92);
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+    .quick-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--sage-dot); }
+    .quick-qty-tag {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      background: var(--ink);
+      color: #F5F4F0;
+      font-size: 11px;
+      font-weight: 800;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: popIn 0.28s var(--ease-spring);
+    }
+    .quick-body {
+      padding: 10px 11px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .quick-name { font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.2px; line-height: 1.25; margin-bottom: 3px; }
+    .quick-sub { font-size: 11.5px; color: var(--muted); margin-bottom: 9px; }
+    .quick-bar { height: 4px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
+    .quick-bar-fill { height: 100%; width: 0%; background: var(--ink); border-radius: 999px; transition: width 0.32s var(--ease-spring); }
+    .quick-card.selected .quick-bar-fill { width: 100%; }
+
+    /* Category Strip */
+    .cat-strip { display: flex; gap: 8px; margin-bottom: 12px; }
+    .cat-pill {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.16s var(--ease-spring), background 0.2s, color 0.2s;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-soft);
+    }
+    .cat-pill:active { transform: scale(0.95); }
+    .cat-pill.active { background: var(--ink); border-color: var(--ink); color: #F5F4F0; box-shadow: 0 6px 14px rgba(29, 34, 30, 0.14); }
+
+    /* Search */
+    .search-wrap { position: relative; margin-bottom: 11px; }
+    .search-wrap input {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+    }
+    .search-wrap input:focus { border-color: var(--ink); }
+    .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+
+    /* Service Rows */
+    .service-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-soft);
+      transition: background 0.24s var(--ease-smooth), border-color 0.24s ease;
+    }
+    .service-row.enter { animation: rowIn 0.28s var(--ease-smooth) both; animation-delay: var(--d, 0ms); }
+    .service-row.selected { background: var(--surface-sage); border-color: #CED8C8; }
+    .svc-check {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #D4D6D0;
+      background: transparent;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.22s var(--ease-smooth), border-color 0.22s ease, transform 0.24s var(--ease-spring);
+    }
+    .service-row.selected .svc-check { background: var(--ink); border-color: var(--ink); color: #F5F4F0; }
+    .svc-check.just-selected { animation: popIn 0.34s var(--ease-spring); }
+    .svc-check.just-selected .check-path { stroke-dasharray: 28; animation: checkDraw 0.3s var(--ease-smooth) both; }
+    .svc-body { flex: 1; min-width: 0; cursor: pointer; }
+    .svc-name { font-size: 14.5px; font-weight: 700; color: var(--ink); margin-bottom: 2px; letter-spacing: -0.2px; }
+    .svc-sub { font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .price-tap {
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-decoration: underline;
+      text-decoration-color: rgba(29, 34, 30, 0.22);
+      text-underline-offset: 2px;
+    }
+
+    /* Stepper */
+    .stepper { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .step-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease-spring);
+    }
+    .step-btn.plus { background: var(--surface-soft); border-color: transparent; color: var(--ink); }
+    .service-row.selected .step-btn.plus { background: var(--ink); color: #F5F4F0; }
+    .step-btn.plus5 { width: 32px; font-size: 11px; font-weight: 700; background: var(--surface-soft); border-color: transparent; color: var(--ink-soft); }
+    .step-btn:active { transform: scale(0.86); }
+    .step-qty { min-width: 24px; text-align: center; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+    .step-qty.bump { animation: qtyBump 0.26s var(--ease-spring); }
+
+    .footer-note {
+      margin: 22px 4px 6px;
+      font-family: "Caveat", cursive, Georgia, serif;
+      font-size: 18px;
+      color: var(--muted);
+      transform: rotate(-1.5deg);
+      display: inline-block;
+    }
+
+    /* Generic Cards & Inputs */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-soft);
+    }
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input[type="text"],
+    input[type="tel"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 11px 13px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--ink); background: var(--surface); }
+
+    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pill-row::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill.active { background: var(--ink); color: #F5F4F0; border-color: var(--ink); }
+
+    /* Floating Review & Send Bar */
+    .float-wa-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(86px + var(--safe-bottom));
+      z-index: 35;
+      pointer-events: none;
+      padding: 0 18px;
+      transition: transform 0.34s var(--ease-spring), opacity 0.24s ease;
+    }
+    .float-wa-wrap.hidden { opacity: 0; transform: translateY(24px) scale(0.95); }
+    .float-wa-wrap.hidden .float-wa-bar { pointer-events: none; }
+    .float-wa-bar {
+      max-width: 444px;
+      margin: 0 auto;
+      background: var(--ink);
+      color: #F5F4F0;
+      border-radius: 999px;
+      padding: 8px 8px 8px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-float);
+      pointer-events: auto;
+    }
+    .float-wa-total small { display: block; font-size: 10.5px; color: rgba(245, 244, 240, 0.68); font-weight: 600; }
+    .float-wa-total strong { font-size: 17px; font-weight: 800; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+    .btn-review {
+      background: #F5F4F0;
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .btn-review:active { transform: scale(0.96); }
+    .dot-green { width: 8px; height: 8px; border-radius: 50%; background: var(--wa-green); display: inline-block; animation: pulseDot 2.4s ease-in-out infinite; }
+
+    /* Floating Bottom Dock + Circular + FAB */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(16px + var(--safe-bottom));
+      z-index: 40;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+    .dock-inner { max-width: 444px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dock-pill {
+      flex: 1;
+      height: 58px;
+      background: rgba(252, 252, 250, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      padding: 0 8px;
+      box-shadow: var(--shadow-float);
+      pointer-events: auto;
+      position: relative;
+    }
+    .dock-indicator {
+      position: absolute;
+      bottom: 6px;
+      left: 8px;
+      width: calc((100% - 16px) / 3);
+      height: 3px;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.34s var(--ease-spring);
+    }
+    .dock-indicator::after { content: ""; width: 18px; height: 3px; border-radius: 999px; background: var(--ink); }
+    .dock-btn {
+      background: none;
+      border: none;
+      height: 44px;
+      border-radius: 999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.2s, transform 0.14s var(--ease-spring);
+    }
+    .dock-btn:active { transform: scale(0.92); }
+    .dock-btn.active { color: var(--ink); }
+    .fab-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #F5F4F0;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-float);
+      cursor: pointer;
+      flex-shrink: 0;
+      pointer-events: auto;
+      transition: transform 0.22s var(--ease-spring);
+    }
+    .fab-btn:active { transform: scale(0.88) rotate(45deg); }
+
+    /* Bottom Sheet Modals (with swipe-down handle) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(29, 34, 30, 0.44);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 26px 26px 0 0;
+      padding: 12px 18px calc(24px + var(--safe-bottom));
+      box-shadow: 0 -10px 34px rgba(0,0,0,0.16);
+      transform: translateY(100%);
+      transition: transform 0.34s var(--ease-smooth);
+    }
+    .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-drag-zone {
+      padding: 4px 0 12px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .modal-handle {
+      width: 42px;
+      height: 4px;
+      border-radius: 999px;
+      background: #D7D4CC;
+      margin: 0 auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal h3 { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; }
+
+    /* Review Sheet Elements */
+    .rev-list { background: var(--bg); border-radius: 16px; padding: 4px 13px; margin-bottom: 12px; }
+    .rev-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 13.5px;
+    }
+    .rev-item:last-child { border-bottom: none; }
+    .rev-del { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 4px 6px; }
+
+    .extra-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.14s var(--ease-spring);
+    }
+    .extra-row:active { transform: scale(0.985); }
+    .extra-row.active { background: var(--surface-sage); border-color: #C4D0BE; }
+    .extra-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .extra-desc { font-size: 11.5px; color: var(--muted); }
+    .check-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #C6C8C2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+      transition: all 0.2s var(--ease-spring);
+    }
+    .extra-row.active .check-circle { background: var(--ink); border-color: var(--ink); color: #F5F4F0; }
+
+    .min-note {
+      background: var(--sand-tint);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+    .min-note button {
+      background: var(--ink);
+      color: #F5F4F0;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Live WhatsApp Bubble Preview */
+    .wa-preview-toggle {
+      width: 100%;
+      background: none;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wa-preview-box {
+      display: none;
+      margin-top: 8px;
+      background: var(--wa-bubble);
+      border: 1px solid #D3E6D6;
+      border-radius: 14px 14px 4px 14px;
+      padding: 12px 13px;
+      font-size: 12.5px;
+      color: #1F2D22;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .wa-preview-box.open { display: block; animation: rowIn 0.22s var(--ease-smooth); }
+
+    .rev-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 12px 2px 4px;
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+    }
+    .rev-total-row span { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .rev-total-row strong { font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+
+    .modal-actions { display: flex; gap: 9px; margin-top: 14px; }
+    .btn-dark {
+      flex: 1;
+      background: var(--ink);
+      color: #F5F4F0;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .btn-dark:active { transform: scale(0.97); }
+    .btn-dark.danger { background: var(--danger); }
+    .btn-light {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border: none;
+      border-radius: 999px;
+      padding: 14px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* History Cards & Status Pipeline */
+    .hist-kpi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-soft);
+    }
+    .kpi-box small { display: block; font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    .kpi-box strong { font-size: 18px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+    .hist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+    .hist-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+    .quote-num { font-size: 11.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .status-pill:active { transform: scale(0.93); }
+    .status-pill.enviado { background: var(--amber-badge-bg); color: var(--amber-badge-text); }
+    .status-pill.fechado { background: var(--sage-badge-bg); color: var(--sage-badge-text); }
+    .status-pill.pago { background: var(--paid-badge-bg); color: var(--paid-badge-text); }
+    .status-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+    .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 5px; }
+    .hist-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-pill-sm {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-pill-sm.dark { background: var(--ink); color: #F5F4F0; border-color: var(--ink); }
+    .btn-pill-sm.del { flex: 0 0 auto; color: var(--danger); padding: 9px 13px; }
+
+    /* Config */
+    .cfg-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .cfg-row:last-child { border-bottom: none; }
+    .cfg-row input { width: 82px; padding: 8px 9px; text-align: right; font-weight: 700; font-size: 14px; }
+    .cfg-del-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 6px;
+      cursor: pointer;
+    }
+
+    /* Toast with optional Undo Action */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -22px) scale(0.95);
+      background: var(--ink);
+      color: #F5F4F0;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.32s var(--ease-spring);
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      max-width: calc(100vw - 32px);
+      box-shadow: var(--shadow-float);
+    }
+    .toast.show { opacity: 1; pointer-events: auto; transform: translate(-50%, 0) scale(1); }
+    .toast-undo {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button class="toast-undo" id="toastUndoBtn" style="display:none;">Desfazer</button>
+  </div>
+
+  <main class="container">
+
+    <div class="offline-pill" id="offlinePill">Sem internet • funciona normalmente</div>
+
+    <!-- Top Editorial Bar -->
+    <div class="top-meta">
+      <div class="hand-note">
+        <span>Bom trabalho hoje :)</span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-circle" title="Enviar cartão de visita no WhatsApp" onclick="sendBusinessCard()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </button>
+        <div class="avatar-circle" id="avatarInitial" onclick="switchScreen('config')" title="Configurações">C</div>
+      </div>
+    </div>
+
+    <!-- ==================== TELA 1: INÍCIO / ORÇAMENTO ==================== -->
+    <section id="screen-orcamento" class="screen active">
+
+      <div class="greeting-block">
+        <p class="greeting-sub" id="greetingTime">Bom dia,</p>
+        <h1 class="greeting-name" id="greetingName">Carlos <span class="wave-hand">👋</span></h1>
+        <p class="greeting-caption" id="greetingCity">Jijoca de Jericoacoara e região • Mão de obra</p>
+      </div>
+
+      <!-- Dark Atmospheric Hero Card -->
+      <div class="hero-card">
+        <svg class="hero-dunes" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="d1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#A8BBA9" stop-opacity="0.22"/>
+              <stop offset="100%" stop-color="#1D221E" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="d2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#879E89" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#1D221E" stop-opacity="0.1"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,78 C70,42 140,96 225,58 C300,26 355,62 400,44 L400,150 L0,150 Z" fill="url(#d1)"/>
+          <path d="M0,104 C95,68 180,118 280,82 C335,62 375,78 400,70 L400,150 L0,150 Z" fill="url(#d2)"/>
+        </svg>
+        <div class="hero-content">
+          <div class="hero-top">
+            <div>
+              <div class="hero-eyebrow" id="heroEyebrow">Resumo geral</div>
+              <div class="hero-total" id="heroTotal">Pronto</div>
+              <div class="hero-meta" id="heroMeta">Toque nos serviços abaixo para começar</div>
+            </div>
+            <button class="hero-cta" id="heroCtaBtn" onclick="onHeroCta()">
+              <span id="heroCtaLabel">Histórico</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+          <div class="hero-bar-track">
+            <div class="hero-bar-fill" id="heroProgress"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mais Pedidos (Horizontal Carousel) -->
+      <div class="sec-head" style="margin-top:4px;">
+        <h2 class="sec-title">Mais pedidos</h2>
+        <button class="sec-link" onclick="openCustomModal()">+ Avulso</button>
+      </div>
+      <div class="quick-carousel" id="quickCarousel"></div>
+
+      <!-- Serviços -->
+      <div class="sec-head">
+        <h2 class="sec-title">Serviços</h2>
+        <span class="sec-link" id="catCountLabel">9 opções</span>
+      </div>
+
+      <div class="cat-strip">
+        <button class="cat-pill active" data-cat="Elétrica" onclick="selectCategory('Elétrica')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Elétrica
+        </button>
+        <button class="cat-pill" data-cat="Hidráulica" onclick="selectCategory('Hidráulica')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          Hidráulica
+        </button>
+        <button class="cat-pill" data-cat="Pedreiro" onclick="selectCategory('Pedreiro')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+          Pedreiro
+        </button>
+      </div>
+
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="searchInput" placeholder="Buscar serviço..." oninput="renderServices()" />
+      </div>
+
+      <div id="serviceList"></div>
+
+      <div class="footer-note">Um passo de cada vez.</div>
+
+    </section>
+
+    <!-- ==================== TELA 2: HISTÓRICO ==================== -->
+    <section id="screen-historico" class="screen">
+      <div class="sec-head" style="margin-top:0;">
+        <div>
+          <h1 class="greeting-name" style="font-size:26px;margin-bottom:2px;">Histórico</h1>
+          <p class="greeting-caption">Toque no status para marcar Fechado ou Pago</p>
+        </div>
+        <button class="sec-link" style="color:var(--danger);" onclick="confirmAction('Apagar histórico?', 'Todos os orçamentos salvos serão removidos deste celular.', clearHistoryConfirmed)">Limpar</button>
+      </div>
+      <div class="hist-kpi" id="histKpi"></div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ==================== TELA 3: CONFIG / PREÇOS ==================== -->
+    <section id="screen-config" class="screen">
+      <div style="margin-bottom:16px;">
+        <h1 class="greeting-name" style="font-size:26px;margin-bottom:2px;">Preços & Dados</h1>
+        <p class="greeting-caption">Tudo salvo com segurança neste celular</p>
+      </div>
+
+      <div class="card">
+        <div class="field">
+          <label for="cfgName">Nome profissional</label>
+          <input type="text" id="cfgName" />
+        </div>
+        <div class="field">
+          <label for="cfgCity">Cidade / Região</label>
+          <input type="text" id="cfgCity" />
+        </div>
+        <div class="field">
+          <label for="cfgPix">Chave Pix (opcional — se vazio, não exibe)</label>
+          <input type="text" id="cfgPix" placeholder="CPF, celular ou e-mail" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px;">
+          <div class="field">
+            <label for="cfgTravel">Desloc. (R$)</label>
+            <input type="number" id="cfgTravel" min="0" step="5" />
+          </div>
+          <div class="field">
+            <label for="cfgUrgent">Urgência (%)</label>
+            <input type="number" id="cfgUrgent" min="0" max="100" step="5" />
+          </div>
+          <div class="field">
+            <label for="cfgMin">Mínimo (R$)</label>
+            <input type="number" id="cfgMin" min="0" step="5" />
+          </div>
+        </div>
+        <button class="btn-dark" style="width:100%;margin-top:14px;" onclick="saveSettings()">Salvar alterações</button>
+      </div>
+
+      <div class="sec-head">
+        <h2 class="sec-title">Tabela padrão (R$)</h2>
+        <div style="display:flex;gap:12px;">
+          <button class="sec-link" style="color:var(--ink);" onclick="openNewServiceModal()">+ Novo</button>
+          <button class="sec-link" style="color:var(--danger);" onclick="confirmAction('Restaurar padrão?', 'Os preços voltarão para a tabela base de Jijoca.', resetDefaultsConfirmed)">Restaurar</button>
+        </div>
+      </div>
+      <div class="card" id="cfgPriceList"></div>
+
+      <div class="sec-head">
+        <h2 class="sec-title">Backup</h2>
+      </div>
+      <div class="card" style="display:flex;gap:10px;">
+        <button class="btn-pill-sm" onclick="exportBackup()">Exportar backup</button>
+        <button class="btn-pill-sm" onclick="document.getElementById('backupFile').click()">Restaurar arquivo</button>
+        <input type="file" id="backupFile" accept=".json" style="display:none;" onchange="importBackup(event)" />
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Barra flutuante de revisão/envio -->
+  <div class="float-wa-wrap hidden" id="floatWaWrap">
+    <div class="float-wa-bar">
+      <div class="float-wa-total">
+        <small id="floatCount">0 serviços • mão de obra</small>
+        <strong id="floatTotal">R$ 0,00</strong>
+      </div>
+      <button class="btn-review" onclick="openReviewModal()">
+        <span class="dot-green"></span> Revisar e enviar ›
+      </button>
+    </div>
+  </div>
+
+  <!-- Dock Flutuante + Botão Circular + -->
+  <div class="dock-wrap">
+    <div class="dock-inner">
+      <nav class="dock-pill">
+        <div class="dock-indicator" id="dockIndicator"></div>
+        <button class="dock-btn active" data-screen="orcamento" onclick="switchScreen('orcamento')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <span>Início</span>
+        </button>
+        <button class="dock-btn" data-screen="historico" onclick="switchScreen('historico')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>Histórico</span>
+        </button>
+        <button class="dock-btn" data-screen="config" onclick="switchScreen('config')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span>Preços</span>
+        </button>
+      </nav>
+      <button class="fab-btn" title="Adicionar serviço avulso" onclick="openCustomModal()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: REVISAR E ENVIAR -->
+  <div class="modal-backdrop" id="reviewModal" onclick="if(event.target===this)closeModal('reviewModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head">
+        <h3>Revisar orçamento</h3>
+        <button class="sec-link" style="color:var(--danger);" onclick="clearCartWithUndo();closeModal('reviewModal');">Limpar</button>
+      </div>
+
+      <div class="rev-list" id="reviewList"></div>
+
+      <div class="min-note" id="minBanner" style="display:none;">
+        <span id="minBannerText">Abaixo da chamada mínima.</span>
+        <button onclick="toggleExtra('minFee')">Aplicar mínimo</button>
+      </div>
+
+      <div class="extra-row" id="toggle-travel" onclick="toggleExtra('travel')">
+        <div>
+          <div class="extra-title">Deslocamento (Vila de Jeri / Preá / Lagoa)</div>
+          <div class="extra-desc" id="travelSub">Soma +R$ 40,00</div>
+        </div>
+        <div class="check-circle">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+      <div class="extra-row" id="toggle-urgent" onclick="toggleExtra('urgent')">
+        <div>
+          <div class="extra-title">Urgência / Noite / Feriado</div>
+          <div class="extra-desc" id="urgentSub">Acréscimo de +30%</div>
+        </div>
+        <div class="check-circle">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:9px;margin-top:12px;">
+        <div class="field">
+          <label for="clientName">Cliente (opcional)</label>
+          <input type="text" id="clientName" placeholder="Ex.: Dona Maria" autocomplete="off" oninput="updateWaPreviewIfOpen()" />
+        </div>
+        <div class="field">
+          <label for="discountInput">Desconto (R$)</label>
+          <input type="number" id="discountInput" placeholder="0" min="0" step="5" oninput="renderSummary()" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="clientPhone">WhatsApp do cliente (opcional — envia direto sem salvar contato)</label>
+        <input type="tel" id="clientPhone" placeholder="(88) 99999-9999" inputmode="numeric" oninput="maskPhone(this)" />
+      </div>
+
+      <div class="field">
+        <label>Previsão</label>
+        <div class="pill-row" id="prazoChips">
+          <button type="button" class="pill active" data-val="A combinar">A combinar</button>
+          <button type="button" class="pill" data-val="Hoje">Hoje</button>
+          <button type="button" class="pill" data-val="Amanhã">Amanhã</button>
+          <button type="button" class="pill" data-val="1 dia">1 dia</button>
+          <button type="button" class="pill" data-val="2 a 3 dias">2 a 3 dias</button>
+        </div>
+      </div>
+
+      <button type="button" class="wa-preview-toggle" onclick="toggleWaPreview()">
+        <span>Prévia da mensagem no WhatsApp</span>
+        <span id="waPreviewArrow">Ver ▾</span>
+      </button>
+      <div class="wa-preview-box" id="waPreviewBox"></div>
+
+      <div class="rev-total-row">
+        <span>Total mão de obra</span>
+        <strong id="reviewTotal">R$ 0,00</strong>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-light" onclick="copyQuote()">Copiar</button>
+        <button class="btn-dark" onclick="sendWhatsApp()">
+          <span class="dot-green"></span> Enviar no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Serviço Avulso -->
+  <div class="modal-backdrop" id="customModal" onclick="if(event.target===this)closeModal('customModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head"><h3>Serviço avulso</h3></div>
+      <div class="field">
+        <label for="customName">Descrição do serviço</label>
+        <input type="text" id="customName" placeholder="Ex.: Troca de fechadura / reparo telhado" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label for="customQty">Quantidade</label>
+          <input type="number" id="customQty" value="1" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label for="customPrice">Valor unit. (R$)</label>
+          <input type="number" id="customPrice" placeholder="Ex.: 80" min="0" step="5" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-light" style="flex:1;" onclick="closeModal('customModal')">Cancelar</button>
+        <button class="btn-dark" onclick="addCustomItem()">Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Novo Serviço Permanente na Tabela -->
+  <div class="modal-backdrop" id="newSvcModal" onclick="if(event.target===this)closeModal('newSvcModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head"><h3>Novo serviço na tabela</h3></div>
+      <div class="field">
+        <label for="newSvcName">Nome do serviço</label>
+        <input type="text" id="newSvcName" placeholder="Ex.: Instalação de bomba d'água" />
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label for="newSvcCat">Categoria</label>
+          <select id="newSvcCat">
+            <option value="Elétrica">Elétrica</option>
+            <option value="Hidráulica">Hidráulica</option>
+            <option value="Pedreiro">Pedreiro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="newSvcUnit">Unidade</label>
+          <select id="newSvcUnit">
+            <option value="un">unidade</option>
+            <option value="ponto">ponto</option>
+            <option value="m²">m²</option>
+            <option value="serviço">serviço</option>
+            <option value="diária">diária</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="newSvcPrice">Preço padrão (R$)</label>
+        <input type="number" id="newSvcPrice" placeholder="Ex.: 120" min="0" step="5" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-light" style="flex:1;" onclick="closeModal('newSvcModal')">Cancelar</button>
+        <button class="btn-dark" onclick="saveNewService()">Salvar na tabela</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ajuste rápido de item -->
+  <div class="modal-backdrop" id="editItemModal" onclick="if(event.target===this)closeModal('editItemModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head"><h3 id="editItemTitle">Ajustar serviço</h3></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="field">
+          <label for="editItemQty">Quantidade</label>
+          <input type="number" id="editItemQty" min="0" step="1" />
+        </div>
+        <div class="field">
+          <label for="editItemPrice">Valor unit. (R$)</label>
+          <input type="number" id="editItemPrice" min="0" step="1" />
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+        Altera apenas neste orçamento (não muda a tabela padrão).
+      </div>
+      <div class="modal-actions">
+        <button class="btn-light" style="flex:1;" onclick="closeModal('editItemModal')">Cancelar</button>
+        <button class="btn-dark" onclick="confirmEditItem()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirmação in-app (zero window.confirm!) -->
+  <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head"><h3 id="confirmTitle">Confirmar</h3></div>
+      <p id="confirmDesc" style="margin:0 0 6px;font-size:14px;color:var(--ink-soft);"></p>
+      <div class="modal-actions">
+        <button class="btn-light" style="flex:1;" onclick="closeModal('confirmModal')">Cancelar</button>
+        <button class="btn-dark danger" id="confirmOkBtn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SETTINGS = {
+      name: 'Carlos',
+      city: 'Jijoca de Jericoacoara e região',
+      pix: '',
+      travelFee: 40,
+      urgentPct: 30,
+      minFee: 50,
+      nextQuoteNum: 1
+    };
+
+    const DEFAULT_SERVICES = [
+      { id: 'e1', cat: 'Elétrica', name: 'Troca de tomada ou interruptor', short: 'Tomada / Interr.', unit: 'un', price: 20, range: 'R$ 15–30', featured: true, tone: 'tone-sand' },
+      { id: 'e2', cat: 'Elétrica', name: 'Ponto novo (com passagem de fio)', unit: 'ponto', price: 55, range: 'R$ 40–70' },
+      { id: 'e3', cat: 'Elétrica', name: 'Instalação ou troca de chuveiro', short: 'Chuveiro elétrico', unit: 'un', price: 60, range: 'R$ 40–80', featured: true, tone: 'tone-dark' },
+      { id: 'e4', cat: 'Elétrica', name: 'Troca de disjuntor', unit: 'un', price: 35, range: 'R$ 25–50' },
+      { id: 'e5', cat: 'Elétrica', name: 'Luminária, plafon ou spot', unit: 'un', price: 30, range: 'R$ 20–40' },
+      { id: 'e6', cat: 'Elétrica', name: 'Ventilador de teto ou parede', unit: 'un', price: 90, range: 'R$ 60–120' },
+      { id: 'e7', cat: 'Elétrica', name: 'Busca de curto / diagnóstico', unit: 'serviço', price: 70, range: 'R$ 50–100' },
+      { id: 'e8', cat: 'Elétrica', name: 'Quadro de distribuição (QDC)', unit: 'un', price: 350, range: 'R$ 250–500' },
+      { id: 'e9', cat: 'Elétrica', name: 'Diária de eletricista (8h)', unit: 'diária', price: 180, range: 'R$ 150–220' },
+
+      { id: 'h1', cat: 'Hidráulica', name: 'Troca de torneira, sifão ou flexível', short: 'Torneira / Sifão', unit: 'un', price: 35, range: 'R$ 25–50', featured: true, tone: 'tone-sage' },
+      { id: 'h2', cat: 'Hidráulica', name: 'Reparo de registro / caixa acoplada', unit: 'un', price: 50, range: 'R$ 30–70' },
+      { id: 'h3', cat: 'Hidráulica', name: 'Troca de registro (com quebra)', unit: 'un', price: 150, range: 'R$ 100–200' },
+      { id: 'h4', cat: 'Hidráulica', name: 'Vazamento aparente (cano externo)', short: 'Vazamento', unit: 'serviço', price: 60, range: 'R$ 40–90', featured: true, tone: 'tone-dark' },
+      { id: 'h5', cat: 'Hidráulica', name: 'Vazamento embutido (quebra parede/piso)', unit: 'serviço', price: 250, range: 'R$ 150–350' },
+      { id: 'h6', cat: 'Hidráulica', name: 'Instalação de vaso sanitário ou pia', unit: 'un', price: 100, range: 'R$ 70–140' },
+      { id: 'h7', cat: 'Hidráulica', name: 'Troca de boia ou limpeza caixa d\'água', unit: 'un', price: 90, range: 'R$ 60–130' },
+      { id: 'h8', cat: 'Hidráulica', name: 'Desentupimento simples (pia/ralo/vaso)', unit: 'serviço', price: 80, range: 'R$ 50–120' },
+      { id: 'h9', cat: 'Hidráulica', name: 'Ponto novo de água ou esgoto', unit: 'ponto', price: 90, range: 'R$ 60–120' },
+      { id: 'h10', cat: 'Hidráulica', name: 'Diária de encanador (8h)', unit: 'diária', price: 170, range: 'R$ 140–200' },
+
+      { id: 'p1', cat: 'Pedreiro', name: 'Assentamento de piso / cerâmica', short: 'Piso / Cerâmica', unit: 'm²', price: 25, range: 'R$ 18–30', featured: true, tone: 'tone-sand' },
+      { id: 'p2', cat: 'Pedreiro', name: 'Assentamento de porcelanato', unit: 'm²', price: 35, range: 'R$ 28–45' },
+      { id: 'p3', cat: 'Pedreiro', name: 'Reboco / emboço de parede', unit: 'm²', price: 20, range: 'R$ 15–25' },
+      { id: 'p4', cat: 'Pedreiro', name: 'Contrapiso', unit: 'm²', price: 16, range: 'R$ 12–20' },
+      { id: 'p5', cat: 'Pedreiro', name: 'Levantamento de parede (tijolo)', unit: 'm²', price: 28, range: 'R$ 20–35' },
+      { id: 'p6', cat: 'Pedreiro', name: 'Assentamento de porta ou janela', unit: 'un', price: 120, range: 'R$ 90–160' },
+      { id: 'p7', cat: 'Pedreiro', name: 'Pequenos reparos (rejunte, telha, calçada)', unit: 'serviço', price: 100, range: 'R$ 70–150' },
+      { id: 'p8', cat: 'Pedreiro', name: 'Diária de pedreiro (8h, sem ajudante)', short: 'Diária Pedreiro', unit: 'diária', price: 150, range: 'R$ 130–180', featured: true, tone: 'tone-sage' },
+    ];
+
+    const CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline class="check-path" points="20 6 9 17 4 12"/></svg>';
+    const STATUS_FLOW = ['enviado', 'fechado', 'pago'];
+    const STATUS_LABELS = { enviado: 'Enviado', fechado: 'Fechado', pago: 'Pago' };
+
+    let settings = { ...DEFAULT_SETTINGS, ...loadJSON('orc_settings_v1', DEFAULT_SETTINGS) };
+    let services = mergeFeaturedMeta(loadJSON('orc_services_v1', DEFAULT_SERVICES));
+    let historyList = loadJSON('orc_history_v1', []);
+
+    let activeCat = 'Elétrica';
+    let activeScreen = 'orcamento';
+    let prazo = 'A combinar';
+    let cart = {};
+    let extras = { travel: false, urgent: false, minFee: false };
+    let editingId = null;
+    let lastRenderedTotal = 0;
+    let lastChangedId = null;
+    let lastJustSelected = false;
+    let shouldStagger = true;
+    let openModalStack = [];
+    let pendingConfirmCb = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function mergeFeaturedMeta(list) {
+      return list.map(s => {
+        const def = DEFAULT_SERVICES.find(d => d.id === s.id);
+        return def ? { ...def, ...s, featured: def.featured, tone: def.tone, short: def.short } : s;
+      });
+    }
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+      } catch {
+        return JSON.parse(JSON.stringify(fallback));
+      }
+    }
+    function saveJSON(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+    function fmtBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+    function haptic(ms = 8) {
+      if (navigator.vibrate) { try { navigator.vibrate(ms); } catch {} }
+    }
+
+    function showToast(msg, undoFn = null) {
+      const t = document.getElementById('toast');
+      const undoBtn = document.getElementById('toastUndoBtn');
+      document.getElementById('toastMsg').textContent = msg;
+      if (undoFn) {
+        undoBtn.style.display = 'inline-block';
+        undoBtn.onclick = () => {
+          t.classList.remove('show');
+          undoFn();
+        };
+      } else {
+        undoBtn.style.display = 'none';
+      }
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), undoFn ? 4200 : 2200);
+    }
+
+    function animateCurrency(el, fromVal, toVal, duration = 260) {
+      if (fromVal === toVal) { el.textContent = fmtBRL(toVal); return; }
+      if (el._raf) cancelAnimationFrame(el._raf);
+      const start = performance.now();
+      const diff = toVal - fromVal;
+      function step(now) {
+        const p = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmtBRL(fromVal + diff * eased);
+        if (p < 1) el._raf = requestAnimationFrame(step);
+        else { el.textContent = fmtBRL(toVal); el._raf = null; }
+      }
+      el._raf = requestAnimationFrame(step);
+    }
+
+    function maskPhone(input) {
+      let d = input.value.replace(/\D/g, '').slice(0, 11);
+      if (d.length > 6) d = `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;
+      else if (d.length > 2) d = `(${d.slice(0,2)}) ${d.slice(2)}`;
+      input.value = d;
+    }
+
+    // ==================== MODAL MANAGER + ANDROID BACK BUTTON + SWIPE DOWN ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el || el.classList.contains('open')) return;
+      el.classList.add('open');
+      openModalStack.push(id);
+      document.body.classList.add('modal-open');
+      try { history.pushState({ modal: id }, ''); } catch {}
+    }
+
+    function closeModal(id, fromPopstate = false) {
+      const el = document.getElementById(id);
+      if (!el || !el.classList.contains('open')) return;
+      el.classList.remove('open');
+      const modalCard = el.querySelector('.modal');
+      if (modalCard) modalCard.style.transform = '';
+      openModalStack = openModalStack.filter(m => m !== id);
+      if (openModalStack.length === 0) document.body.classList.remove('modal-open');
+      if (!fromPopstate && history.state && history.state.modal === id) {
+        try { history.back(); } catch {}
+      }
+    }
+
+    window.addEventListener('popstate', () => {
+      if (openModalStack.length > 0) {
+        const top = openModalStack[openModalStack.length - 1];
+        closeModal(top, true);
+      } else if (activeScreen !== 'orcamento') {
+        switchScreen('orcamento', true);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openModalStack.length > 0) {
+        closeModal(openModalStack[openModalStack.length - 1]);
+      }
+    });
+
+    // Swipe down to close on modal drag handle
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      const handle = backdrop.querySelector('.modal-drag-zone');
+      const sheet = backdrop.querySelector('.modal');
+      if (!handle || !sheet) return;
+      let startY = 0, dy = 0, dragging = false;
+      handle.addEventListener('touchstart', (e) => {
+        startY = e.touches[0].clientY;
+        dy = 0;
+        dragging = true;
+        sheet.style.transition = 'none';
+      }, { passive: true });
+      handle.addEventListener('touchmove', (e) => {
+        if (!dragging) return;
+        dy = Math.max(0, e.touches[0].clientY - startY);
+        sheet.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      handle.addEventListener('touchend', () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.style.transition = '';
+        if (dy > 85) closeModal(backdrop.id);
+        else sheet.style.transform = '';
+      });
+    });
+
+    function confirmAction(title, desc, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      pendingConfirmCb = onConfirm;
+      openModal('confirmModal');
+    }
+    document.getElementById('confirmOkBtn').onclick = () => {
+      const cb = pendingConfirmCb;
+      pendingConfirmCb = null;
+      closeModal('confirmModal');
+      if (cb) cb();
+    };
+
+    // ==================== GREETING & NAVIGATION ====================
+    function updateGreeting() {
+      const h = new Date().getHours();
+      const g = h < 12 ? 'Bom dia,' : h < 18 ? 'Boa tarde,' : 'Boa noite,';
+      document.getElementById('greetingTime').textContent = g;
+      document.getElementById('greetingName').innerHTML = `${esc(settings.name)} <span class="wave-hand">👋</span>`;
+      document.getElementById('greetingCity').textContent = `${settings.city} • Apenas mão de obra`;
+      document.getElementById('avatarInitial').textContent = (settings.name || 'C').charAt(0).toUpperCase();
+    }
+
+    function switchScreen(name, fromPopstate = false) {
+      haptic(6);
+      if (!fromPopstate && name !== 'orcamento' && activeScreen === 'orcamento') {
+        try { history.pushState({ screen: name }, ''); } catch {}
+      }
+      activeScreen = name;
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      const idxMap = { orcamento: 0, historico: 1, config: 2 };
+      document.getElementById('dockIndicator').style.transform = `translateX(${(idxMap[name] || 0) * 100}%)`;
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.screen === name));
+      if (name === 'historico') renderHistory();
+      if (name === 'config') renderConfig();
+      renderSummary();
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function selectCategory(cat) {
+      haptic(6);
+      activeCat = cat;
+      shouldStagger = true;
+      document.querySelectorAll('.cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      document.getElementById('searchInput').value = '';
+      renderServices();
+    }
+
+    document.getElementById('prazoChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill');
+      if (!btn) return;
+      haptic(6);
+      prazo = btn.dataset.val;
+      document.querySelectorAll('#prazoChips .pill').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      updateWaPreviewIfOpen();
+    });
+
+    // ==================== RENDER SERVICES ====================
+    function renderQuickCarousel() {
+      const featured = services.filter(s => s.featured);
+      document.getElementById('quickCarousel').innerHTML = featured.map(s => {
+        const inCart = cart[s.id];
+        const qty = inCart ? inCart.qty : 0;
+        const unitPrice = inCart ? inCart.price : s.price;
+        return `
+          <div class="quick-card ${qty > 0 ? 'selected' : ''}" onclick="changeQty('${esc(s.id)}', 1)">
+            <div class="quick-cover ${esc(s.tone || 'tone-sand')}">
+              <span class="quick-badge">${esc(s.cat)}</span>
+              ${qty > 0 ? `<span class="quick-qty-tag">${qty}x</span>` : ''}
+            </div>
+            <div class="quick-body">
+              <div>
+                <div class="quick-name">${esc(s.short || s.name)}</div>
+                <div class="quick-sub">${fmtBRL(unitPrice)} / ${esc(s.unit)}</div>
+              </div>
+              <div class="quick-bar"><div class="quick-bar-fill"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderServices() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const list = services.filter(s => {
+        if (q) return s.name.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q);
+        return s.cat === activeCat;
+      });
+      document.getElementById('catCountLabel').textContent = `${list.length} ${list.length === 1 ? 'opção' : 'opções'}`;
+
+      const container = document.getElementById('serviceList');
+      if (!list.length) {
+        container.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);font-size:13.5px;">Nenhum serviço encontrado. Toque no <strong>+</strong> abaixo para adicionar um avulso.</div>';
+        return;
+      }
+
+      const staggerNow = shouldStagger;
+      shouldStagger = false;
+
+      container.innerHTML = list.map((s, idx) => {
+        const inCart = cart[s.id];
+        const qty = inCart ? inCart.qty : 0;
+        const unitPrice = inCart ? inCart.price : s.price;
+        const isArea = s.unit === 'm²';
+        const isChanged = s.id === lastChangedId;
+        const justSel = isChanged && lastJustSelected && qty > 0;
+        const delayMs = Math.min(idx, 7) * 20;
+        return `
+          <div class="service-row ${qty > 0 ? 'selected' : ''} ${staggerNow ? 'enter' : ''}" style="--d:${delayMs}ms;">
+            <button class="svc-check ${justSel ? 'just-selected' : ''}" onclick="toggleServiceTap('${esc(s.id)}')" aria-label="Selecionar">${CHECK_SVG}</button>
+            <div class="svc-body" onclick="openEditModal('${esc(s.id)}')">
+              <div class="svc-name">${esc(s.name)}</div>
+              <div class="svc-sub">
+                <span class="price-tap">${fmtBRL(unitPrice)} / ${esc(s.unit)}</span>
+                ${s.range ? `<span>• ${esc(s.range)}</span>` : ''}
+              </div>
+            </div>
+            <div class="stepper">
+              ${qty > 0 ? `<button class="step-btn" onclick="changeQty('${esc(s.id)}', -1)">−</button>` : ''}
+              ${qty > 0 ? `<span class="step-qty ${isChanged ? 'bump' : ''}" onclick="openEditModal('${esc(s.id)}')">${qty}</span>` : ''}
+              ${isArea ? `<button class="step-btn plus5" onclick="changeQty('${esc(s.id)}', 5)">+5</button>` : ''}
+              <button class="step-btn plus" onclick="changeQty('${esc(s.id)}', 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lastChangedId = null;
+      lastJustSelected = false;
+    }
+
+    function toggleServiceTap(id) {
+      if (cart[id]) {
+        haptic(6);
+        const removed = { ...cart[id] };
+        delete cart[id];
+        extras.minFee = false;
+        renderQuickCarousel();
+        renderServices();
+        renderSummary();
+        showToast('Item removido', () => {
+          cart[removed.id] = removed;
+          renderQuickCarousel();
+          renderServices();
+          renderSummary();
+        });
+      } else {
+        changeQty(id, 1);
+      }
+    }
+
+    function changeQty(id, delta) {
+      haptic(delta > 0 ? 9 : 6);
+      const svc = services.find(s => s.id === id);
+      if (!svc) return;
+      const wasEmpty = !cart[id];
+      if (!cart[id]) {
+        if (delta <= 0) return;
+        cart[id] = { id: svc.id, name: svc.name, unit: svc.unit, qty: delta, price: svc.price };
+      } else {
+        cart[id].qty += delta;
+        if (cart[id].qty <= 0) delete cart[id];
+      }
+      lastChangedId = id;
+      lastJustSelected = wasEmpty;
+      extras.minFee = false;
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+    }
+
+    function removeFromCart(id) {
+      haptic(6);
+      const removed = cart[id] ? { ...cart[id] } : null;
+      delete cart[id];
+      extras.minFee = false;
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+      if (Object.keys(cart).length === 0) closeModal('reviewModal');
+      if (removed) {
+        showToast('Item removido', () => {
+          cart[removed.id] = removed;
+          renderQuickCarousel();
+          renderServices();
+          renderSummary();
+        });
+      }
+    }
+
+    function clearCartWithUndo() {
+      const backupCart = JSON.parse(JSON.stringify(cart));
+      const backupExtras = { ...extras };
+      const backupClient = document.getElementById('clientName').value;
+      const backupDiscount = document.getElementById('discountInput').value;
+      cart = {};
+      extras = { travel: false, urgent: false, minFee: false };
+      document.getElementById('clientName').value = '';
+      document.getElementById('clientPhone').value = '';
+      document.getElementById('discountInput').value = '';
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+      showToast('Orçamento limpo', () => {
+        cart = backupCart;
+        extras = backupExtras;
+        document.getElementById('clientName').value = backupClient;
+        document.getElementById('discountInput').value = backupDiscount;
+        renderQuickCarousel();
+        renderServices();
+        renderSummary();
+      });
+    }
+
+    function onHeroCta() {
+      if (Object.keys(cart).length > 0) openReviewModal();
+      else switchScreen('historico');
+    }
+
+    function openReviewModal() {
+      if (Object.keys(cart).length === 0) return;
+      haptic(8);
+      renderSummary();
+      openModal('reviewModal');
+    }
+
+    function openCustomModal() {
+      haptic(6);
+      document.getElementById('customName').value = '';
+      document.getElementById('customQty').value = '1';
+      document.getElementById('customPrice').value = '';
+      openModal('customModal');
+      setTimeout(() => document.getElementById('customName').focus(), 160);
+    }
+
+    function addCustomItem() {
+      const name = document.getElementById('customName').value.trim();
+      const qty = parseFloat(document.getElementById('customQty').value) || 1;
+      const price = parseFloat(document.getElementById('customPrice').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Preencha o nome e o valor');
+        return;
+      }
+      const id = 'custom_' + Date.now();
+      cart[id] = { id, name, unit: 'un', qty, price };
+      closeModal('customModal');
+      if (activeScreen !== 'orcamento') switchScreen('orcamento');
+      renderSummary();
+      showToast('Serviço adicionado!');
+    }
+
+    function openEditModal(id) {
+      haptic(6);
+      const svc = services.find(s => s.id === id);
+      const item = cart[id];
+      if (!svc && !item) return;
+      editingId = id;
+      document.getElementById('editItemTitle').textContent = item ? item.name : svc.name;
+      document.getElementById('editItemQty').value = item ? item.qty : 1;
+      document.getElementById('editItemPrice').value = item ? item.price : svc.price;
+      openModal('editItemModal');
+    }
+
+    function confirmEditItem() {
+      if (!editingId) return;
+      const qty = parseFloat(document.getElementById('editItemQty').value) || 0;
+      const price = parseFloat(document.getElementById('editItemPrice').value) || 0;
+      const svc = services.find(s => s.id === editingId);
+      if (qty <= 0) {
+        delete cart[editingId];
+      } else {
+        cart[editingId] = {
+          id: editingId,
+          name: cart[editingId] ? cart[editingId].name : svc.name,
+          unit: cart[editingId] ? cart[editingId].unit : svc.unit,
+          qty,
+          price
+        };
+      }
+      extras.minFee = false;
+      closeModal('editItemModal');
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+    }
+
+    function toggleExtra(key) {
+      haptic(8);
+      extras[key] = !extras[key];
+      renderSummary();
+    }
+
+    function toggleWaPreview() {
+      const box = document.getElementById('waPreviewBox');
+      const arrow = document.getElementById('waPreviewArrow');
+      const isOpen = box.classList.toggle('open');
+      arrow.textContent = isOpen ? 'Ocultar ▴' : 'Ver ▾';
+      if (isOpen) box.textContent = buildWhatsAppText();
+    }
+    function updateWaPreviewIfOpen() {
+      const box = document.getElementById('waPreviewBox');
+      if (box.classList.contains('open')) box.textContent = buildWhatsAppText();
+    }
+
+    function calculateTotals() {
+      const items = Object.values(cart);
+      const rawSubtotal = items.reduce((sum, it) => sum + (it.qty * it.price), 0);
+      const minApplied = extras.minFee && rawSubtotal > 0 && rawSubtotal < settings.minFee;
+      const servicesTotal = minApplied ? settings.minFee : rawSubtotal;
+      const urgentVal = extras.urgent ? Math.round(servicesTotal * (settings.urgentPct / 100)) : 0;
+      const travelVal = extras.travel ? Number(settings.travelFee) : 0;
+      const discountVal = Math.max(0, parseFloat(document.getElementById('discountInput')?.value) || 0);
+      const grandTotal = Math.max(0, servicesTotal + urgentVal + travelVal - discountVal);
+      return { items, rawSubtotal, minApplied, servicesTotal, urgentVal, travelVal, discountVal, grandTotal };
+    }
+
+    function renderSummary() {
+      const t = calculateTotals();
+      const heroEyebrow = document.getElementById('heroEyebrow');
+      const heroTotalEl = document.getElementById('heroTotal');
+      const heroMeta = document.getElementById('heroMeta');
+      const heroCtaLabel = document.getElementById('heroCtaLabel');
+      const heroProgress = document.getElementById('heroProgress');
+
+      if (t.items.length === 0) {
+        const closedTotal = historyList
+          .filter(h => h.status === 'fechado' || h.status === 'pago')
+          .reduce((s, h) => s + Number(h.total || 0), 0);
+        const countHist = historyList.length;
+        heroEyebrow.textContent = closedTotal > 0 ? 'Fechados / Pagos' : 'Resumo geral';
+        heroTotalEl.textContent = closedTotal > 0
+          ? fmtBRL(closedTotal)
+          : (countHist === 0 ? 'Pronto' : `${countHist} ${countHist === 1 ? 'orçamento' : 'orçamentos'}`);
+        heroMeta.textContent = countHist === 0
+          ? 'Toque nos serviços abaixo para montar um orçamento'
+          : `${countHist} ${countHist === 1 ? 'enviado' : 'enviados'} no histórico`;
+        heroCtaLabel.textContent = 'Histórico';
+        heroProgress.style.width = countHist === 0 ? '18%' : `${Math.min(100, 22 + countHist * 14)}%`;
+      } else {
+        heroEyebrow.textContent = 'Orçamento atual';
+        animateCurrency(heroTotalEl, lastRenderedTotal, t.grandTotal, 260);
+        if (t.grandTotal !== lastRenderedTotal) {
+          heroTotalEl.classList.remove('bump');
+          void heroTotalEl.offsetWidth;
+          heroTotalEl.classList.add('bump');
+        }
+        heroMeta.textContent = `${t.items.length} ${t.items.length === 1 ? 'serviço' : 'serviços'} • Apenas mão de obra`;
+        heroCtaLabel.textContent = 'Revisar';
+        heroProgress.style.width = `${Math.min(100, 30 + t.items.length * 18)}%`;
+      }
+
+      document.getElementById('travelSub').textContent = `Soma +${fmtBRL(settings.travelFee)} no orçamento`;
+      document.getElementById('urgentSub').textContent = `Acréscimo de +${settings.urgentPct}% sobre os serviços`;
+      document.getElementById('toggle-travel').classList.toggle('active', extras.travel);
+      document.getElementById('toggle-urgent').classList.toggle('active', extras.urgent);
+
+      const minBanner = document.getElementById('minBanner');
+      if (t.items.length > 0 && t.rawSubtotal < settings.minFee && !extras.minFee) {
+        document.getElementById('minBannerText').textContent = `Valor (${fmtBRL(t.rawSubtotal)}) abaixo do mínimo (${fmtBRL(settings.minFee)}).`;
+        minBanner.style.display = 'flex';
+      } else {
+        minBanner.style.display = 'none';
+      }
+
+      let revHtml = t.items.map(it => `
+        <div class="rev-item">
+          <div onclick="closeModal('reviewModal');openEditModal('${esc(it.id)}')" style="cursor:pointer;flex:1;">
+            <strong>${it.qty}x</strong> ${esc(it.name)}
+            <div style="font-size:11.5px;color:var(--muted);">${fmtBRL(it.price)} / ${esc(it.unit)}</div>
+          </div>
+          <strong>${fmtBRL(it.qty * it.price)}</strong>
+          <button class="rev-del" onclick="removeFromCart('${esc(it.id)}')">✕</button>
+        </div>
+      `).join('');
+      if (t.minApplied) revHtml += `<div class="rev-item"><span>Ajuste chamada mínima</span><strong>${fmtBRL(settings.minFee)}</strong></div>`;
+      if (extras.travel) revHtml += `<div class="rev-item"><span>Deslocamento</span><strong>+${fmtBRL(t.travelVal)}</strong></div>`;
+      if (extras.urgent) revHtml += `<div class="rev-item"><span>Urgência (+${settings.urgentPct}%)</span><strong>+${fmtBRL(t.urgentVal)}</strong></div>`;
+      if (t.discountVal > 0) revHtml += `<div class="rev-item" style="color:var(--sage-badge-text);"><span>Desconto</span><strong>−${fmtBRL(t.discountVal)}</strong></div>`;
+      document.getElementById('reviewList').innerHTML = revHtml;
+      document.getElementById('reviewTotal').textContent = fmtBRL(t.grandTotal);
+      updateWaPreviewIfOpen();
+
+      const floatWrap = document.getElementById('floatWaWrap');
+      const showFloat = activeScreen === 'orcamento' && t.items.length > 0;
+      floatWrap.classList.toggle('hidden', !showFloat);
+      document.getElementById('floatCount').textContent = `${t.items.length} ${t.items.length === 1 ? 'serviço' : 'serviços'} • mão de obra`;
+      animateCurrency(document.getElementById('floatTotal'), lastRenderedTotal, t.grandTotal, 260);
+      lastRenderedTotal = t.grandTotal;
+    }
+
+    function formatQuoteCode(n) {
+      return '#' + String(n || 1).padStart(3, '0');
+    }
+
+    function buildWhatsAppText(quoteCode = null) {
+      const t = calculateTotals();
+      const client = document.getElementById('clientName').value.trim();
+      const greeting = client ? `Olá, ${client}! Tudo bem?` : 'Olá! Tudo bem?';
+      const codeTag = quoteCode ? ` (${quoteCode})` : '';
+
+      const lines = [
+        greeting,
+        `Segue o orçamento de *mão de obra*${codeTag} — *${settings.name}* (${settings.city}):`,
+        ''
+      ];
+      t.items.forEach(it => {
+        const qtyLabel = it.unit === 'm²' ? `${it.qty} m²` : `${it.qty}x`;
+        lines.push(`• ${qtyLabel} ${it.name}: *${fmtBRL(it.qty * it.price)}*`);
+      });
+      if (t.minApplied) lines.push(`• Valor mínimo de atendimento aplicado: *${fmtBRL(settings.minFee)}*`);
+      if (extras.travel) lines.push(`• Deslocamento: *${fmtBRL(t.travelVal)}*`);
+      if (extras.urgent) lines.push(`• Adicional urgência/feriado (+${settings.urgentPct}%): *${fmtBRL(t.urgentVal)}*`);
+      if (t.discountVal > 0) lines.push(`• Desconto especial: *-${fmtBRL(t.discountVal)}*`);
+
+      lines.push('');
+      lines.push(`💰 *Total da mão de obra:* ${fmtBRL(t.grandTotal)}`);
+      lines.push(`🧱 *Material:* Por conta do cliente (posso passar a lista para compra)`);
+      lines.push(`📅 *Previsão:* ${prazo}`);
+      if (settings.pix && settings.pix.trim()) {
+        lines.push(`💳 *Pagamento:* Dinheiro ou Pix (Chave: ${settings.pix.trim()})`);
+      } else {
+        lines.push(`💳 *Pagamento:* Pix ou dinheiro ao finalizar o serviço`);
+      }
+      lines.push('');
+      lines.push('Qualquer dúvida estou à disposição. Posso confirmar o agendamento?');
+      return lines.join('\n');
+    }
+
+    function saveToHistory(text, total, client, items, code, phone) {
+      const entry = {
+        id: Date.now(),
+        code,
+        status: 'enviado',
+        date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        client: client || 'Cliente não informado',
+        phone: phone || '',
+        total,
+        summary: items.map(i => `${i.qty}x ${i.name}`).join(', '),
+        items: JSON.parse(JSON.stringify(items)),
+        text
+      };
+      historyList.unshift(entry);
+      if (historyList.length > 60) historyList = historyList.slice(0, 60);
+      saveJSON('orc_history_v1', historyList);
+    }
+
+    function sendWhatsApp() {
+      const t = calculateTotals();
+      if (t.items.length === 0) return;
+      haptic(12);
+      const code = formatQuoteCode(settings.nextQuoteNum);
+      settings.nextQuoteNum = (settings.nextQuoteNum || 1) + 1;
+      saveJSON('orc_settings_v1', settings);
+
+      const text = buildWhatsAppText(code);
+      const client = document.getElementById('clientName').value.trim();
+      const rawPhone = document.getElementById('clientPhone').value.replace(/\D/g, '');
+      const waTarget = rawPhone.length >= 10 ? `https://wa.me/55${rawPhone}?text=` : 'https://wa.me/?text=';
+
+      saveToHistory(text, t.grandTotal, client, t.items, code, rawPhone);
+      closeModal('reviewModal');
+      window.open(waTarget + encodeURIComponent(text), '_blank');
+    }
+
+    function copyQuote() {
+      const t = calculateTotals();
+      if (t.items.length === 0) return;
+      haptic(8);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(buildWhatsAppText()).then(() => showToast('Orçamento copiado!'));
+      }
+    }
+
+    function sendBusinessCard() {
+      haptic(8);
+      const text = [
+        `Olá! Sou *${settings.name}*, profissional autônomo aqui em *${settings.city}*.`,
+        '',
+        'Trabalho com:',
+        '• Elétrica residencial (chuveiros, tomadas, disjuntores, reparos)',
+        '• Hidráulica (vazamentos, registros, torneiras, caixa d\'água)',
+        '• Pedreiro / Alvenaria (pisos, reboco e reformas em geral)',
+        '',
+        'Atendo residências, casas de temporada e pousadas com pontualidade e serviço garantido.',
+        'Se precisar de orçamento ou manutenção, é só chamar aqui no WhatsApp!'
+      ].join('\n');
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    }
+
+    // ==================== HISTÓRICO COM PIPELINE DE STATUS ====================
+    function renderHistory() {
+      const kpiEl = document.getElementById('histKpi');
+      const totalSent = historyList.reduce((s, h) => s + Number(h.total || 0), 0);
+      const totalClosed = historyList
+        .filter(h => h.status === 'fechado' || h.status === 'pago')
+        .reduce((s, h) => s + Number(h.total || 0), 0);
+
+      kpiEl.innerHTML = `
+        <div class="kpi-box">
+          <small>Total orçado (${historyList.length})</small>
+          <strong>${fmtBRL(totalSent)}</strong>
+        </div>
+        <div class="kpi-box">
+          <small>Fechado / Pago</small>
+          <strong>${fmtBRL(totalClosed)}</strong>
+        </div>
+      `;
+
+      const el = document.getElementById('historyList');
+      if (!historyList.length) {
+        el.innerHTML = '<div class="card" style="text-align:center;color:var(--muted);padding:34px 16px;font-size:13.5px;">Nenhum orçamento enviado ainda.<br>Quando você enviar pelo WhatsApp, ele fica salvo aqui.</div>';
+        return;
+      }
+      el.innerHTML = historyList.map(h => {
+        const st = h.status || 'enviado';
+        return `
+          <div class="hist-card">
+            <div class="hist-meta-row">
+              <span class="quote-num">${esc(h.code || '#001')} • ${esc(h.date)}</span>
+              <button class="status-pill ${esc(st)}" onclick="cycleStatus(${h.id})" title="Toque para mudar status">${esc(STATUS_LABELS[st] || 'Enviado')}</button>
+            </div>
+            <div class="hist-top">
+              <strong style="font-size:15px;">${esc(h.client)}</strong>
+              <strong style="font-size:17px;color:var(--ink);">${fmtBRL(h.total)}</strong>
+            </div>
+            <div style="font-size:13px;color:var(--muted);">${esc(h.summary)}</div>
+            <div class="hist-actions">
+              <button class="btn-pill-sm dark" onclick="resendHistory(${h.id})">Reenviar</button>
+              <button class="btn-pill-sm" onclick="reuseHistory(${h.id})">Usar de novo</button>
+              <button class="btn-pill-sm del" onclick="deleteHistory(${h.id})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cycleStatus(id) {
+      haptic(8);
+      const h = historyList.find(x => x.id === id);
+      if (!h) return;
+      const curIdx = STATUS_FLOW.indexOf(h.status || 'enviado');
+      h.status = STATUS_FLOW[(curIdx + 1) % STATUS_FLOW.length];
+      saveJSON('orc_history_v1', historyList);
+      renderHistory();
+      renderSummary();
+      showToast(`Marcado como ${STATUS_LABELS[h.status]}`);
+    }
+
+    function resendHistory(id) {
+      const h = historyList.find(x => x.id === id);
+      if (!h) return;
+      const waTarget = h.phone && h.phone.length >= 10 ? `https://wa.me/55${h.phone}?text=` : 'https://wa.me/?text=';
+      window.open(waTarget + encodeURIComponent(h.text), '_blank');
+    }
+
+    function reuseHistory(id) {
+      const h = historyList.find(x => x.id === id);
+      if (!h) return;
+      cart = {};
+      (h.items || []).forEach(it => { cart[it.id] = { ...it }; });
+      document.getElementById('clientName').value = h.client === 'Cliente não informado' ? '' : h.client;
+      switchScreen('orcamento');
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+      showToast('Orçamento carregado!');
+    }
+
+    function deleteHistory(id) {
+      const idx = historyList.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removed = historyList[idx];
+      historyList.splice(idx, 1);
+      saveJSON('orc_history_v1', historyList);
+      renderHistory();
+      renderSummary();
+      showToast('Orçamento removido', () => {
+        historyList.splice(idx, 0, removed);
+        saveJSON('orc_history_v1', historyList);
+        renderHistory();
+        renderSummary();
+      });
+    }
+
+    function clearHistoryConfirmed() {
+      const backup = [...historyList];
+      historyList = [];
+      saveJSON('orc_history_v1', historyList);
+      renderHistory();
+      renderSummary();
+      showToast('Histórico apagado', () => {
+        historyList = backup;
+        saveJSON('orc_history_v1', historyList);
+        renderHistory();
+        renderSummary();
+      });
+    }
+
+    // ==================== CONFIG, NOVO SERVIÇO & BACKUP ====================
+    function renderConfig() {
+      document.getElementById('cfgName').value = settings.name;
+      document.getElementById('cfgCity').value = settings.city;
+      document.getElementById('cfgPix').value = settings.pix || '';
+      document.getElementById('cfgTravel').value = settings.travelFee;
+      document.getElementById('cfgUrgent').value = settings.urgentPct;
+      document.getElementById('cfgMin').value = settings.minFee;
+
+      document.getElementById('cfgPriceList').innerHTML = services.map(s => `
+        <div class="cfg-row">
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:700;">${esc(s.name)}</div>
+            <div style="font-size:12px;color:var(--muted);">${esc(s.cat)} • por ${esc(s.unit)}</div>
+          </div>
+          <input type="number" value="${s.price}" min="0" step="1" onchange="updateDefaultPrice('${esc(s.id)}', this.value)" />
+          <button class="cfg-del-btn" title="Remover serviço" onclick="deleteDefaultService('${esc(s.id)}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function saveSettings() {
+      haptic(8);
+      settings.name = document.getElementById('cfgName').value.trim() || 'Carlos';
+      settings.city = document.getElementById('cfgCity').value.trim() || 'Jijoca de Jericoacoara e região';
+      settings.pix = document.getElementById('cfgPix').value.trim();
+      settings.travelFee = parseFloat(document.getElementById('cfgTravel').value) || 0;
+      settings.urgentPct = parseFloat(document.getElementById('cfgUrgent').value) || 0;
+      settings.minFee = parseFloat(document.getElementById('cfgMin').value) || 0;
+      saveJSON('orc_settings_v1', settings);
+      updateGreeting();
+      renderSummary();
+      showToast('Dados salvos!');
+    }
+
+    function updateDefaultPrice(id, val) {
+      const s = services.find(x => x.id === id);
+      if (!s) return;
+      s.price = parseFloat(val) || 0;
+      saveJSON('orc_services_v1', services);
+      renderQuickCarousel();
+      renderServices();
+      showToast('Preço atualizado!');
+    }
+
+    function openNewServiceModal() {
+      document.getElementById('newSvcName').value = '';
+      document.getElementById('newSvcPrice').value = '';
+      openModal('newSvcModal');
+      setTimeout(() => document.getElementById('newSvcName').focus(), 160);
+    }
+
+    function saveNewService() {
+      const name = document.getElementById('newSvcName').value.trim();
+      const cat = document.getElementById('newSvcCat').value;
+      const unit = document.getElementById('newSvcUnit').value;
+      const price = parseFloat(document.getElementById('newSvcPrice').value);
+      if (!name || isNaN(price) || price <= 0) {
+        showToast('Preencha nome e preço');
+        return;
+      }
+      services.push({ id: 'u_' + Date.now(), cat, name, unit, price, range: '' });
+      saveJSON('orc_services_v1', services);
+      closeModal('newSvcModal');
+      renderConfig();
+      renderServices();
+      showToast('Serviço salvo na tabela!');
+    }
+
+    function deleteDefaultService(id) {
+      const idx = services.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removed = services[idx];
+      services.splice(idx, 1);
+      saveJSON('orc_services_v1', services);
+      renderConfig();
+      renderQuickCarousel();
+      renderServices();
+      showToast('Serviço removido', () => {
+        services.splice(idx, 0, removed);
+        saveJSON('orc_services_v1', services);
+        renderConfig();
+        renderQuickCarousel();
+        renderServices();
+      });
+    }
+
+    function resetDefaultsConfirmed() {
+      services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+      settings = { ...DEFAULT_SETTINGS, nextQuoteNum: settings.nextQuoteNum || 1 };
+      saveJSON('orc_services_v1', services);
+      saveJSON('orc_settings_v1', settings);
+      updateGreeting();
+      renderConfig();
+      renderQuickCarousel();
+      renderServices();
+      renderSummary();
+      showToast('Padrão restaurado!');
+    }
+
+    function exportBackup() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), settings, services, historyList };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `backup-orcamentos-${(settings.name || 'carlos').toLowerCase()}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast('Backup baixado!');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (Array.isArray(data.services)) services = mergeFeaturedMeta(data.services);
+          if (Array.isArray(data.historyList)) historyList = data.historyList;
+          saveJSON('orc_settings_v1', settings);
+          saveJSON('orc_services_v1', services);
+          saveJSON('orc_history_v1', historyList);
+          updateGreeting();
+          renderConfig();
+          renderQuickCarousel();
+          renderServices();
+          renderSummary();
+          showToast('Backup restaurado!');
+        } catch {
+          showToast('Arquivo de backup inválido');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ==================== OFFLINE INDICATOR & INIT ====================
+    function syncOnlineState() {
+      document.getElementById('offlinePill').classList.toggle('show', !navigator.onLine);
+    }
+    window.addEventListener('online', () => { syncOnlineState(); showToast('Conexão restabelecida'); });
+    window.addEventListener('offline', syncOnlineState);
+
+    updateGreeting();
+    syncOnlineState();
+    renderQuickCarousel();
+    renderServices();
+    renderSummary();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
