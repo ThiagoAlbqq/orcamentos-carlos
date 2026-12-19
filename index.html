@@ -385,6 +385,41 @@
     .quick-bar { height: 4px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; }
     .quick-bar-fill { height: 100%; width: 0%; background: var(--ink); border-radius: 999px; transition: width 0.32s var(--ease-spring); }
     .quick-card.selected .quick-bar-fill { width: 100%; }
+    .quick-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 2px;
+      animation: popIn 0.24s var(--ease-spring);
+    }
+    .quick-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid #C4D0BE;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s var(--ease-spring);
+    }
+    .quick-step-btn.plus {
+      background: var(--ink);
+      color: #F5F4F0;
+      border-color: var(--ink);
+    }
+    .quick-step-btn:active { transform: scale(0.86); }
+    .quick-step-val {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
 
     /* Category Strip (horizontally scrollable for unlimited custom categories) */
     .cat-strip {
@@ -1768,7 +1803,7 @@
         const qty = inCart ? inCart.qty : 0;
         const unitPrice = inCart ? inCart.price : s.price;
         return `
-          <div class="quick-card ${qty > 0 ? 'selected' : ''}" onclick="changeQty('${esc(s.id)}', 1)">
+          <div class="quick-card ${qty > 0 ? 'selected' : ''}" onclick="${qty === 0 ? `changeQty('${esc(s.id)}', 1)` : `openEditModal('${esc(s.id)}')`}">
             <div class="quick-cover ${esc(s.tone || 'tone-sand')}">
               <span class="quick-badge">${esc(s.cat)}</span>
               ${qty > 0 ? `<span class="quick-qty-tag">${qty}x</span>` : ''}
@@ -1778,7 +1813,13 @@
                 <div class="quick-name">${esc(s.short || s.name)}</div>
                 <div class="quick-sub">${fmtBRL(unitPrice)} / ${esc(s.unit)}</div>
               </div>
-              <div class="quick-bar"><div class="quick-bar-fill"></div></div>
+              ${qty > 0 ? `
+                <div class="quick-stepper" onclick="event.stopPropagation()">
+                  <button class="quick-step-btn" onclick="changeQty('${esc(s.id)}', -1)" aria-label="Diminuir">−</button>
+                  <span class="quick-step-val" onclick="openEditModal('${esc(s.id)}')">${qty}${s.unit === 'm²' ? ' m²' : 'x'}</span>
+                  <button class="quick-step-btn plus" onclick="changeQty('${esc(s.id)}', 1)" aria-label="Aumentar">+</button>
+                </div>
+              ` : `<div class="quick-bar"><div class="quick-bar-fill"></div></div>`}
             </div>
           </div>
         `;
