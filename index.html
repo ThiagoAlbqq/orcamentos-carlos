@@ -588,7 +588,7 @@
       color: var(--ink);
       outline: none;
     }
-    textarea { resize: vertical; min-height: 62px; line-height: 1.4; }
+    textarea { resize: none; min-height: 68px; line-height: 1.45; }
     input:focus, textarea:focus, select:focus { border-color: var(--ink); background: var(--surface); }
     .search-wrap input[type="text"] {
       padding: 11px 38px 11px 42px;
@@ -624,7 +624,15 @@
       cursor: pointer;
     }
 
-    .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .pill-row {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 16px 4px 0;
+      scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    }
     .pill-row::-webkit-scrollbar { display: none; }
     .pill {
       padding: 7px 13px;
@@ -764,13 +772,13 @@
     }
     .fab-btn:active { transform: scale(0.88) rotate(45deg); }
 
-    /* Bottom Sheet Modals (with swipe-down handle) */
+    /* Bottom Sheet Modals (3-zone native architecture: fixed header / scrollable body / fixed footer) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(29, 34, 30, 0.44);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(29, 34, 30, 0.46);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
       display: flex;
       align-items: flex-end;
       justify-content: center;
@@ -784,29 +792,106 @@
       background: var(--surface);
       width: 100%;
       max-width: 480px;
+      max-height: 90dvh;
       max-height: 90vh;
-      overflow-y: auto;
       border-radius: 26px 26px 0 0;
-      padding: 12px 18px calc(24px + var(--safe-bottom));
-      box-shadow: 0 -10px 34px rgba(0,0,0,0.16);
+      box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.18);
       transform: translateY(100%);
       transition: transform 0.34s var(--ease-smooth);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
     .modal-backdrop.open .modal { transform: translateY(0); }
+    .modal-header-fixed {
+      flex-shrink: 0;
+      background: var(--surface);
+      padding: 10px 18px 12px;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      z-index: 2;
+    }
+    .modal-header-fixed.scrolled {
+      border-bottom-color: var(--border);
+      box-shadow: 0 2px 10px rgba(29, 34, 30, 0.04);
+    }
     .modal-drag-zone {
-      padding: 4px 0 12px;
+      padding: 2px 0 10px;
       cursor: grab;
       touch-action: none;
     }
     .modal-handle {
-      width: 42px;
+      width: 40px;
       height: 4px;
       border-radius: 999px;
-      background: #D7D4CC;
+      background: #D4D1C8;
       margin: 0 auto;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal h3 { margin: 0; font-size: 19px; font-weight: 800; color: var(--ink); letter-spacing: -0.4px; }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .modal h3 {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.4px;
+    }
+    .modal-count-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .modal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .modal-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-soft);
+      color: var(--ink-soft);
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s var(--ease-spring);
+    }
+    .modal-close-btn:active { transform: scale(0.9); }
+    .modal-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 18px 16px;
+    }
+    .modal-footer-fixed {
+      flex-shrink: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 12px 18px calc(18px + var(--safe-bottom));
+      box-shadow: 0 -4px 16px rgba(29, 34, 30, 0.04);
+      z-index: 2;
+    }
 
     /* Review Sheet Elements */
     .rev-list { background: var(--bg); border-radius: 16px; padding: 4px 13px; margin-bottom: 12px; }
@@ -814,13 +899,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 9px 0;
+      gap: 10px;
+      padding: 10px 0;
       border-bottom: 1px dashed var(--border);
       font-size: 13.5px;
     }
     .rev-item:last-child { border-bottom: none; }
-    .rev-del { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 4px 6px; }
+    .rev-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .rev-del { background: none; border: none; color: var(--muted); font-size: 14px; cursor: pointer; padding: 4px 6px; flex-shrink: 0; }
 
     .extra-row {
       display: flex;
@@ -913,23 +999,21 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 12px 2px 4px;
-      border-top: 1px solid var(--border);
-      margin-top: 12px;
+      padding: 0 2px 10px;
     }
     .rev-total-row span { font-size: 13px; color: var(--muted); font-weight: 600; }
     .rev-total-row strong { font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
 
-    .modal-actions { display: flex; gap: 9px; margin-top: 14px; }
+    .modal-actions { display: flex; gap: 8px; }
     .btn-dark {
       flex: 1;
       background: var(--ink);
       color: #F5F4F0;
       border: none;
       border-radius: 999px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       font-family: inherit;
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -943,14 +1027,20 @@
     .btn-light {
       background: var(--surface-soft);
       color: var(--ink);
-      border: none;
+      border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 14px 16px;
+      padding: 13px 14px;
       font-family: inherit;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.14s var(--ease-spring);
     }
+    .btn-light:active { transform: scale(0.96); }
 
     /* History Cards & Status Pipeline */
     .hist-kpi {
@@ -1297,87 +1387,98 @@
   <!-- Bottom Sheet: REVISAR E ENVIAR -->
   <div class="modal-backdrop" id="reviewModal" onclick="if(event.target===this)closeModal('reviewModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head">
-        <h3>Revisar orçamento</h3>
-        <button class="sec-link" style="color:var(--danger);" onclick="clearCartWithUndo();closeModal('reviewModal');">Limpar</button>
-      </div>
-
-      <div class="rev-list" id="reviewList"></div>
-
-      <div class="min-note" id="minBanner" style="display:none;">
-        <span id="minBannerText">Abaixo da chamada mínima.</span>
-        <button onclick="toggleExtra('minFee')">Aplicar mínimo</button>
-      </div>
-
-      <div class="extra-row" id="toggle-travel" onclick="toggleExtra('travel')">
-        <div>
-          <div class="extra-title">Deslocamento (Vila de Jeri / Preá / Lagoa)</div>
-          <div class="extra-desc" id="travelSub">Soma +R$ 40,00</div>
-        </div>
-        <div class="check-circle">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-      </div>
-      <div class="extra-row" id="toggle-urgent" onclick="toggleExtra('urgent')">
-        <div>
-          <div class="extra-title">Urgência / Noite / Feriado</div>
-          <div class="extra-desc" id="urgentSub">Acréscimo de +30%</div>
-        </div>
-        <div class="check-circle">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <div class="modal-title-wrap">
+            <h3>Revisar orçamento</h3>
+            <span class="modal-count-badge" id="reviewCountBadge">0 itens</span>
+          </div>
+          <div class="modal-head-actions">
+            <button class="sec-link" style="color:var(--danger);" onclick="clearCartWithUndo();closeModal('reviewModal');">Limpar</button>
+            <button class="modal-close-btn" onclick="closeModal('reviewModal')" aria-label="Fechar">✕</button>
+          </div>
         </div>
       </div>
 
-      <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:9px;margin-top:12px;">
+      <div class="modal-body">
+        <div class="rev-list" id="reviewList"></div>
+
+        <div class="min-note" id="minBanner" style="display:none;">
+          <span id="minBannerText">Abaixo da chamada mínima.</span>
+          <button onclick="toggleExtra('minFee')">Aplicar mínimo</button>
+        </div>
+
+        <div class="extra-row" id="toggle-travel" onclick="toggleExtra('travel')">
+          <div>
+            <div class="extra-title">Deslocamento (Vila de Jeri / Preá / Lagoa)</div>
+            <div class="extra-desc" id="travelSub">Soma +R$ 40,00</div>
+          </div>
+          <div class="check-circle">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </div>
+        <div class="extra-row" id="toggle-urgent" onclick="toggleExtra('urgent')">
+          <div>
+            <div class="extra-title">Urgência / Noite / Feriado</div>
+            <div class="extra-desc" id="urgentSub">Acréscimo de +30%</div>
+          </div>
+          <div class="check-circle">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.25fr 0.75fr;gap:9px;margin-top:12px;">
+          <div class="field">
+            <label for="clientName">Cliente (opcional)</label>
+            <input type="text" id="clientName" placeholder="Ex.: Dona Maria" autocomplete="off" oninput="updateWaPreviewIfOpen()" />
+          </div>
+          <div class="field">
+            <label for="discountInput">Desconto (R$)</label>
+            <input type="number" id="discountInput" placeholder="0" min="0" step="5" oninput="renderSummary()" />
+          </div>
+        </div>
+
         <div class="field">
-          <label for="clientName">Cliente (opcional)</label>
-          <input type="text" id="clientName" placeholder="Ex.: Dona Maria" autocomplete="off" oninput="updateWaPreviewIfOpen()" />
+          <label for="clientPhone">WhatsApp do cliente (opcional — envia direto sem salvar contato)</label>
+          <input type="tel" id="clientPhone" placeholder="(88) 99999-9999" inputmode="numeric" oninput="maskPhone(this)" />
         </div>
+
         <div class="field">
-          <label for="discountInput">Desconto (R$)</label>
-          <input type="number" id="discountInput" placeholder="0" min="0" step="5" oninput="renderSummary()" />
+          <label for="materialsInput">Lista de materiais para o cliente comprar (opcional — não soma no valor)</label>
+          <textarea id="materialsInput" rows="2" placeholder="Ex.: 2 registros 3/4, 1 fita veda-rosca, 1 saco argamassa" oninput="updateWaPreviewIfOpen()"></textarea>
         </div>
-      </div>
 
-      <div class="field">
-        <label for="clientPhone">WhatsApp do cliente (opcional — envia direto sem salvar contato)</label>
-        <input type="tel" id="clientPhone" placeholder="(88) 99999-9999" inputmode="numeric" oninput="maskPhone(this)" />
-      </div>
-
-      <div class="field">
-        <label for="materialsInput">Lista de materiais para o cliente comprar (opcional — não soma no valor)</label>
-        <textarea id="materialsInput" rows="2" placeholder="Ex.: 2 registros 3/4, 1 fita veda-rosca, 1 saco argamassa" oninput="updateWaPreviewIfOpen()"></textarea>
-      </div>
-
-      <div class="field">
-        <label>Previsão</label>
-        <div class="pill-row" id="prazoChips">
-          <button type="button" class="pill active" data-val="A combinar">A combinar</button>
-          <button type="button" class="pill" data-val="Hoje">Hoje</button>
-          <button type="button" class="pill" data-val="Amanhã">Amanhã</button>
-          <button type="button" class="pill" data-val="1 dia">1 dia</button>
-          <button type="button" class="pill" data-val="2 a 3 dias">2 a 3 dias</button>
+        <div class="field">
+          <label>Previsão</label>
+          <div class="pill-row" id="prazoChips">
+            <button type="button" class="pill active" data-val="A combinar">A combinar</button>
+            <button type="button" class="pill" data-val="Hoje">Hoje</button>
+            <button type="button" class="pill" data-val="Amanhã">Amanhã</button>
+            <button type="button" class="pill" data-val="1 dia">1 dia</button>
+            <button type="button" class="pill" data-val="2–3 dias">2–3 dias</button>
+          </div>
         </div>
-      </div>
 
-      <button type="button" class="wa-preview-toggle" onclick="toggleWaPreview()">
-        <span>Prévia da mensagem no WhatsApp</span>
-        <span id="waPreviewArrow">Ver ▾</span>
-      </button>
-      <div class="wa-preview-box" id="waPreviewBox"></div>
-
-      <div class="rev-total-row">
-        <span>Total mão de obra</span>
-        <strong id="reviewTotal">R$ 0,00</strong>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn-light" onclick="copyQuote()" title="Copiar texto">Copiar</button>
-        <button class="btn-light" onclick="shareCurrentReceipt()" title="Gerar comprovante em imagem">Imagem</button>
-        <button class="btn-dark" onclick="sendWhatsApp()">
-          <span class="dot-green"></span> WhatsApp
+        <button type="button" class="wa-preview-toggle" onclick="toggleWaPreview()">
+          <span>Prévia da mensagem no WhatsApp</span>
+          <span id="waPreviewArrow">Ver ▾</span>
         </button>
+        <div class="wa-preview-box" id="waPreviewBox"></div>
+      </div>
+
+      <div class="modal-footer-fixed">
+        <div class="rev-total-row">
+          <span>Total mão de obra</span>
+          <strong id="reviewTotal">R$ 0,00</strong>
+        </div>
+        <div class="modal-actions">
+          <button class="btn-light" onclick="copyQuote()" title="Copiar texto">Copiar</button>
+          <button class="btn-light" onclick="shareCurrentReceipt()" title="Gerar comprovante em imagem">Imagem</button>
+          <button class="btn-dark" onclick="sendWhatsApp()">
+            <span class="dot-green"></span> WhatsApp
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1385,25 +1486,34 @@
   <!-- Modal: Serviço Avulso -->
   <div class="modal-backdrop" id="customModal" onclick="if(event.target===this)closeModal('customModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head"><h3>Serviço avulso</h3></div>
-      <div class="field">
-        <label for="customName">Descrição do serviço</label>
-        <input type="text" id="customName" placeholder="Ex.: Troca de fechadura / reparo telhado" />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="field">
-          <label for="customQty">Quantidade</label>
-          <input type="number" id="customQty" value="1" min="1" step="1" />
-        </div>
-        <div class="field">
-          <label for="customPrice">Valor unit. (R$)</label>
-          <input type="number" id="customPrice" placeholder="Ex.: 80" min="0" step="5" />
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <h3>Serviço avulso</h3>
+          <button class="modal-close-btn" onclick="closeModal('customModal')" aria-label="Fechar">✕</button>
         </div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-light" style="flex:1;" onclick="closeModal('customModal')">Cancelar</button>
-        <button class="btn-dark" onclick="addCustomItem()">Adicionar</button>
+      <div class="modal-body">
+        <div class="field">
+          <label for="customName">Descrição do serviço</label>
+          <input type="text" id="customName" placeholder="Ex.: Troca de fechadura / reparo telhado" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="customQty">Quantidade</label>
+            <input type="number" id="customQty" value="1" min="1" step="1" />
+          </div>
+          <div class="field">
+            <label for="customPrice">Valor unit. (R$)</label>
+            <input type="number" id="customPrice" placeholder="Ex.: 80" min="0" step="5" />
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer-fixed">
+        <div class="modal-actions">
+          <button class="btn-light" style="flex:1;" onclick="closeModal('customModal')">Cancelar</button>
+          <button class="btn-dark" onclick="addCustomItem()">Adicionar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1411,39 +1521,48 @@
   <!-- Modal: Novo Serviço Permanente na Tabela -->
   <div class="modal-backdrop" id="newSvcModal" onclick="if(event.target===this)closeModal('newSvcModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head"><h3>Novo serviço na tabela</h3></div>
-      <div class="field">
-        <label for="newSvcName">Nome do serviço</label>
-        <input type="text" id="newSvcName" placeholder="Ex.: Instalação de bomba d'água" />
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="field">
-          <label for="newSvcCat">Categoria</label>
-          <select id="newSvcCat">
-            <option value="Elétrica">Elétrica</option>
-            <option value="Hidráulica">Hidráulica</option>
-            <option value="Pedreiro">Pedreiro</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="newSvcUnit">Unidade</label>
-          <select id="newSvcUnit">
-            <option value="un">unidade</option>
-            <option value="ponto">ponto</option>
-            <option value="m²">m²</option>
-            <option value="serviço">serviço</option>
-            <option value="diária">diária</option>
-          </select>
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <h3>Novo serviço na tabela</h3>
+          <button class="modal-close-btn" onclick="closeModal('newSvcModal')" aria-label="Fechar">✕</button>
         </div>
       </div>
-      <div class="field">
-        <label for="newSvcPrice">Preço padrão (R$)</label>
-        <input type="number" id="newSvcPrice" placeholder="Ex.: 120" min="0" step="5" />
+      <div class="modal-body">
+        <div class="field">
+          <label for="newSvcName">Nome do serviço</label>
+          <input type="text" id="newSvcName" placeholder="Ex.: Instalação de bomba d'água" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="newSvcCat">Categoria</label>
+            <select id="newSvcCat">
+              <option value="Elétrica">Elétrica</option>
+              <option value="Hidráulica">Hidráulica</option>
+              <option value="Pedreiro">Pedreiro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="newSvcUnit">Unidade</label>
+            <select id="newSvcUnit">
+              <option value="un">unidade</option>
+              <option value="ponto">ponto</option>
+              <option value="m²">m²</option>
+              <option value="serviço">serviço</option>
+              <option value="diária">diária</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="newSvcPrice">Preço padrão (R$)</label>
+          <input type="number" id="newSvcPrice" placeholder="Ex.: 120" min="0" step="5" />
+        </div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-light" style="flex:1;" onclick="closeModal('newSvcModal')">Cancelar</button>
-        <button class="btn-dark" onclick="saveNewService()">Salvar na tabela</button>
+      <div class="modal-footer-fixed">
+        <div class="modal-actions">
+          <button class="btn-light" style="flex:1;" onclick="closeModal('newSvcModal')">Cancelar</button>
+          <button class="btn-dark" onclick="saveNewService()">Salvar na tabela</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1451,24 +1570,33 @@
   <!-- Modal: Ajuste rápido de item -->
   <div class="modal-backdrop" id="editItemModal" onclick="if(event.target===this)closeModal('editItemModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head"><h3 id="editItemTitle">Ajustar serviço</h3></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div class="field">
-          <label for="editItemQty">Quantidade</label>
-          <input type="number" id="editItemQty" min="0" step="1" />
-        </div>
-        <div class="field">
-          <label for="editItemPrice">Valor unit. (R$)</label>
-          <input type="number" id="editItemPrice" min="0" step="1" />
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <h3 id="editItemTitle">Ajustar serviço</h3>
+          <button class="modal-close-btn" onclick="closeModal('editItemModal')" aria-label="Fechar">✕</button>
         </div>
       </div>
-      <div style="font-size:12px;color:var(--muted);margin-top:4px;">
-        Altera apenas neste orçamento (não muda a tabela padrão).
+      <div class="modal-body">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="field">
+            <label for="editItemQty">Quantidade</label>
+            <input type="number" id="editItemQty" min="0" step="1" />
+          </div>
+          <div class="field">
+            <label for="editItemPrice">Valor unit. (R$)</label>
+            <input type="number" id="editItemPrice" min="0" step="1" />
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">
+          Altera apenas neste orçamento (não muda a tabela padrão).
+        </div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-light" style="flex:1;" onclick="closeModal('editItemModal')">Cancelar</button>
-        <button class="btn-dark" onclick="confirmEditItem()">Aplicar</button>
+      <div class="modal-footer-fixed">
+        <div class="modal-actions">
+          <button class="btn-light" style="flex:1;" onclick="closeModal('editItemModal')">Cancelar</button>
+          <button class="btn-dark" onclick="confirmEditItem()">Aplicar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1476,15 +1604,24 @@
   <!-- Modal: Nova Categoria -->
   <div class="modal-backdrop" id="newCatModal" onclick="if(event.target===this)closeModal('newCatModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head"><h3>Nova categoria</h3></div>
-      <div class="field">
-        <label for="newCatName">Nome da categoria</label>
-        <input type="text" id="newCatName" placeholder="Ex.: Pintura, Telhado, Pousadas" />
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <h3>Nova categoria</h3>
+          <button class="modal-close-btn" onclick="closeModal('newCatModal')" aria-label="Fechar">✕</button>
+        </div>
       </div>
-      <div class="modal-actions">
-        <button class="btn-light" style="flex:1;" onclick="closeModal('newCatModal')">Cancelar</button>
-        <button class="btn-dark" onclick="saveNewCategory()">Criar categoria</button>
+      <div class="modal-body">
+        <div class="field">
+          <label for="newCatName">Nome da categoria</label>
+          <input type="text" id="newCatName" placeholder="Ex.: Pintura, Telhado, Pousadas" />
+        </div>
+      </div>
+      <div class="modal-footer-fixed">
+        <div class="modal-actions">
+          <button class="btn-light" style="flex:1;" onclick="closeModal('newCatModal')">Cancelar</button>
+          <button class="btn-dark" onclick="saveNewCategory()">Criar categoria</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1492,12 +1629,21 @@
   <!-- Modal: Confirmação in-app (zero window.confirm!) -->
   <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
     <div class="modal">
-      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
-      <div class="modal-head"><h3 id="confirmTitle">Confirmar</h3></div>
-      <p id="confirmDesc" style="margin:0 0 6px;font-size:14px;color:var(--ink-soft);"></p>
-      <div class="modal-actions">
-        <button class="btn-light" style="flex:1;" onclick="closeModal('confirmModal')">Cancelar</button>
-        <button class="btn-dark danger" id="confirmOkBtn">Confirmar</button>
+      <div class="modal-header-fixed">
+        <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+        <div class="modal-head">
+          <h3 id="confirmTitle">Confirmar</h3>
+          <button class="modal-close-btn" onclick="closeModal('confirmModal')" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="confirmDesc" style="margin:0;font-size:14px;color:var(--ink-soft);"></p>
+      </div>
+      <div class="modal-footer-fixed">
+        <div class="modal-actions">
+          <button class="btn-light" style="flex:1;" onclick="closeModal('confirmModal')">Cancelar</button>
+          <button class="btn-dark danger" id="confirmOkBtn">Confirmar</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1687,13 +1833,20 @@
       }
     });
 
-    // Swipe down to close on modal drag handle
+    // Swipe down to close on modal header + subtle sticky header border on body scroll
     document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
-      const handle = backdrop.querySelector('.modal-drag-zone');
+      const handle = backdrop.querySelector('.modal-header-fixed') || backdrop.querySelector('.modal-drag-zone');
       const sheet = backdrop.querySelector('.modal');
+      const body = backdrop.querySelector('.modal-body');
+      if (body && handle && handle.classList.contains('modal-header-fixed')) {
+        body.addEventListener('scroll', () => {
+          handle.classList.toggle('scrolled', body.scrollTop > 4);
+        }, { passive: true });
+      }
       if (!handle || !sheet) return;
       let startY = 0, dy = 0, dragging = false;
       handle.addEventListener('touchstart', (e) => {
+        if (e.target.closest('button')) return;
         startY = e.touches[0].clientY;
         dy = 0;
         dragging = true;
@@ -2110,13 +2263,16 @@
         minBanner.style.display = 'none';
       }
 
+      const revBadge = document.getElementById('reviewCountBadge');
+      if (revBadge) revBadge.textContent = `${t.items.length} ${t.items.length === 1 ? 'item' : 'itens'}`;
+
       let revHtml = t.items.map(it => `
         <div class="rev-item">
-          <div onclick="closeModal('reviewModal');openEditModal('${esc(it.id)}')" style="cursor:pointer;flex:1;">
+          <div onclick="closeModal('reviewModal');openEditModal('${esc(it.id)}')" style="cursor:pointer;flex:1;min-width:0;">
             <strong>${it.qty}x</strong> ${esc(it.name)}
             <div style="font-size:11.5px;color:var(--muted);">${fmtBRL(it.price)} / ${esc(it.unit)}</div>
           </div>
-          <strong>${fmtBRL(it.qty * it.price)}</strong>
+          <strong class="rev-price">${fmtBRL(it.qty * it.price)}</strong>
           <button class="rev-del" onclick="removeFromCart('${esc(it.id)}')">✕</button>
         </div>
       `).join('');
