@@ -1796,6 +1796,7 @@
     let lastJustSelected = false;
     let shouldStagger = true;
     let openModalStack = [];
+    let ignoringNextPopstate = false;
     let pendingConfirmCb = null;
 
     function esc(str) {
@@ -1898,11 +1899,16 @@
       openModalStack = openModalStack.filter(m => m !== id);
       if (openModalStack.length === 0) document.body.classList.remove('modal-open');
       if (!fromPopstate && history.state && history.state.modal === id) {
-        try { history.back(); } catch {}
+        ignoringNextPopstate = true;
+        try { history.back(); } catch { ignoringNextPopstate = false; }
       }
     }
 
     window.addEventListener('popstate', () => {
+      if (ignoringNextPopstate) {
+        ignoringNextPopstate = false;
+        return;
+      }
       if (openModalStack.length > 0) {
         const top = openModalStack[openModalStack.length - 1];
         closeModal(top, true);

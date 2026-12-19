@@ -1,4 +1,4 @@
-const CACHE_NAME = 'orcamentos-carlos-v9';
+const CACHE_NAME = 'orcamentos-carlos-v10';
 const ASSETS = [
   './',
   './index.html',
