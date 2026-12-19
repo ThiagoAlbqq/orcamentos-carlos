@@ -386,14 +386,23 @@
     .quick-bar-fill { height: 100%; width: 0%; background: var(--ink); border-radius: 999px; transition: width 0.32s var(--ease-spring); }
     .quick-card.selected .quick-bar-fill { width: 100%; }
 
-    /* Category Strip */
-    .cat-strip { display: flex; gap: 8px; margin-bottom: 12px; }
+    /* Category Strip (horizontally scrollable for unlimited custom categories) */
+    .cat-strip {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-strip::-webkit-scrollbar { display: none; }
     .cat-pill {
-      flex: 1;
+      flex: 1 0 auto;
+      min-width: 102px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 10px 8px;
+      padding: 10px 12px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -404,6 +413,7 @@
       font-size: 13px;
       font-weight: 700;
       color: var(--ink-soft);
+      white-space: nowrap;
       box-shadow: var(--shadow-soft);
     }
     .cat-pill:active { transform: scale(0.95); }
@@ -411,20 +421,33 @@
 
     /* Search */
     .search-wrap { position: relative; margin-bottom: 11px; }
-    .search-wrap input {
-      width: 100%;
-      padding: 11px 14px 11px 38px;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 500;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: var(--surface);
-      color: var(--ink);
-      outline: none;
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 2;
     }
-    .search-wrap input:focus { border-color: var(--ink); }
-    .search-wrap svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--surface-soft);
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .search-clear.show { display: flex; }
 
     /* Service Rows */
     .service-row {
@@ -517,6 +540,7 @@
     input[type="text"],
     input[type="tel"],
     input[type="number"],
+    textarea,
     select {
       width: 100%;
       padding: 11px 13px;
@@ -529,7 +553,41 @@
       color: var(--ink);
       outline: none;
     }
-    input:focus, select:focus { border-color: var(--ink); background: var(--surface); }
+    textarea { resize: vertical; min-height: 62px; line-height: 1.4; }
+    input:focus, textarea:focus, select:focus { border-color: var(--ink); background: var(--surface); }
+    .search-wrap input[type="text"] {
+      padding: 11px 38px 11px 42px;
+      border-radius: 14px;
+      background: var(--surface);
+      font-size: 14.5px;
+    }
+
+    /* Custom categories chips in Config */
+    .cat-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cat-tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .cat-tag-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 0 2px;
+      cursor: pointer;
+    }
 
     .pill-row { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
     .pill-row::-webkit-scrollbar { display: none; }
@@ -1071,24 +1129,12 @@
         <span class="sec-link" id="catCountLabel">9 opções</span>
       </div>
 
-      <div class="cat-strip">
-        <button class="cat-pill active" data-cat="Elétrica" onclick="selectCategory('Elétrica')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          Elétrica
-        </button>
-        <button class="cat-pill" data-cat="Hidráulica" onclick="selectCategory('Hidráulica')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-          Hidráulica
-        </button>
-        <button class="cat-pill" data-cat="Pedreiro" onclick="selectCategory('Pedreiro')">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
-          Pedreiro
-        </button>
-      </div>
+      <div class="cat-strip" id="catStrip"></div>
 
       <div class="search-wrap">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="searchInput" placeholder="Buscar serviço..." oninput="renderServices()" />
+        <input type="text" id="searchInput" placeholder="Buscar serviço..." oninput="onSearchInput()" />
+        <button type="button" class="search-clear" id="searchClearBtn" onclick="clearSearch()" aria-label="Limpar busca">✕</button>
       </div>
 
       <div id="serviceList"></div>
@@ -1145,6 +1191,14 @@
           </div>
         </div>
         <button class="btn-dark" style="width:100%;margin-top:14px;" onclick="saveSettings()">Salvar alterações</button>
+      </div>
+
+      <div class="sec-head">
+        <h2 class="sec-title">Categorias</h2>
+        <button class="sec-link" style="color:var(--ink);" onclick="openNewCatModal()">+ Nova categoria</button>
+      </div>
+      <div class="card">
+        <div class="cat-chips-wrap" id="cfgCatList"></div>
       </div>
 
       <div class="sec-head">
@@ -1257,6 +1311,11 @@
       </div>
 
       <div class="field">
+        <label for="materialsInput">Lista de materiais para o cliente comprar (opcional — não soma no valor)</label>
+        <textarea id="materialsInput" rows="2" placeholder="Ex.: 2 registros 3/4, 1 fita veda-rosca, 1 saco argamassa" oninput="updateWaPreviewIfOpen()"></textarea>
+      </div>
+
+      <div class="field">
         <label>Previsão</label>
         <div class="pill-row" id="prazoChips">
           <button type="button" class="pill active" data-val="A combinar">A combinar</button>
@@ -1279,9 +1338,10 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn-light" onclick="copyQuote()">Copiar</button>
+        <button class="btn-light" onclick="copyQuote()" title="Copiar texto">Copiar</button>
+        <button class="btn-light" onclick="shareCurrentReceipt()" title="Gerar comprovante em imagem">Imagem</button>
         <button class="btn-dark" onclick="sendWhatsApp()">
-          <span class="dot-green"></span> Enviar no WhatsApp
+          <span class="dot-green"></span> WhatsApp
         </button>
       </div>
     </div>
@@ -1378,6 +1438,22 @@
     </div>
   </div>
 
+  <!-- Modal: Nova Categoria -->
+  <div class="modal-backdrop" id="newCatModal" onclick="if(event.target===this)closeModal('newCatModal')">
+    <div class="modal">
+      <div class="modal-drag-zone"><div class="modal-handle"></div></div>
+      <div class="modal-head"><h3>Nova categoria</h3></div>
+      <div class="field">
+        <label for="newCatName">Nome da categoria</label>
+        <input type="text" id="newCatName" placeholder="Ex.: Pintura, Telhado, Pousadas" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-light" style="flex:1;" onclick="closeModal('newCatModal')">Cancelar</button>
+        <button class="btn-dark" onclick="saveNewCategory()">Criar categoria</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal: Confirmação in-app (zero window.confirm!) -->
   <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
     <div class="modal">
@@ -1435,14 +1511,23 @@
     ];
 
     const CHECK_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline class="check-path" points="20 6 9 17 4 12"/></svg>';
+    const CAT_SVG_MAP = {
+      'Elétrica': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+      'Hidráulica': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
+      'Pedreiro': '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>'
+    };
+    const DEFAULT_CAT_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>';
+    const DEFAULT_CATEGORIES = ['Elétrica', 'Hidráulica', 'Pedreiro'];
     const STATUS_FLOW = ['enviado', 'fechado', 'pago'];
     const STATUS_LABELS = { enviado: 'Enviado', fechado: 'Fechado', pago: 'Pago' };
 
     let settings = { ...DEFAULT_SETTINGS, ...loadJSON('orc_settings_v1', DEFAULT_SETTINGS) };
+    let categories = loadJSON('orc_categories_v1', DEFAULT_CATEGORIES);
+    if (!Array.isArray(categories) || categories.length === 0) categories = [...DEFAULT_CATEGORIES];
     let services = mergeFeaturedMeta(loadJSON('orc_services_v1', DEFAULT_SERVICES));
     let historyList = loadJSON('orc_history_v1', []);
 
-    let activeCat = 'Elétrica';
+    let activeCat = categories[0] || 'Elétrica';
     let activeScreen = 'orcamento';
     let prazo = 'A combinar';
     let cart = {};
@@ -1633,12 +1718,35 @@
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
 
+    function renderCategoryStrip() {
+      if (!categories.includes(activeCat)) activeCat = categories[0] || 'Elétrica';
+      document.getElementById('catStrip').innerHTML = categories.map(cat => `
+        <button class="cat-pill ${cat === activeCat ? 'active' : ''}" data-cat="${esc(cat)}" onclick="selectCategory('${esc(cat)}')">
+          ${CAT_SVG_MAP[cat] || DEFAULT_CAT_SVG}
+          <span>${esc(cat)}</span>
+        </button>
+      `).join('');
+    }
+
     function selectCategory(cat) {
       haptic(6);
       activeCat = cat;
       shouldStagger = true;
-      document.querySelectorAll('.cat-pill').forEach(b => b.classList.toggle('active', b.dataset.cat === cat));
+      renderCategoryStrip();
       document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').classList.remove('show');
+      renderServices();
+    }
+
+    function onSearchInput() {
+      const val = document.getElementById('searchInput').value;
+      document.getElementById('searchClearBtn').classList.toggle('show', val.length > 0);
+      renderServices();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').classList.remove('show');
       renderServices();
     }
 
@@ -1789,11 +1897,13 @@
       const backupExtras = { ...extras };
       const backupClient = document.getElementById('clientName').value;
       const backupDiscount = document.getElementById('discountInput').value;
+      const backupMaterials = document.getElementById('materialsInput').value;
       cart = {};
       extras = { travel: false, urgent: false, minFee: false };
       document.getElementById('clientName').value = '';
       document.getElementById('clientPhone').value = '';
       document.getElementById('discountInput').value = '';
+      document.getElementById('materialsInput').value = '';
       renderQuickCarousel();
       renderServices();
       renderSummary();
@@ -1802,6 +1912,7 @@
         extras = backupExtras;
         document.getElementById('clientName').value = backupClient;
         document.getElementById('discountInput').value = backupDiscount;
+        document.getElementById('materialsInput').value = backupMaterials;
         renderQuickCarousel();
         renderServices();
         renderSummary();
@@ -2010,7 +2121,12 @@
 
       lines.push('');
       lines.push(`💰 *Total da mão de obra:* ${fmtBRL(t.grandTotal)}`);
-      lines.push(`🧱 *Material:* Por conta do cliente (posso passar a lista para compra)`);
+      const mats = (document.getElementById('materialsInput')?.value || '').trim();
+      if (mats) {
+        lines.push(`🛒 *Materiais (por conta do cliente):* ${mats}`);
+      } else {
+        lines.push(`🧱 *Material:* Por conta do cliente (posso passar a lista para compra)`);
+      }
       lines.push(`📅 *Previsão:* ${prazo}`);
       if (settings.pix && settings.pix.trim()) {
         lines.push(`💳 *Pagamento:* Dinheiro ou Pix (Chave: ${settings.pix.trim()})`);
@@ -2022,7 +2138,7 @@
       return lines.join('\n');
     }
 
-    function saveToHistory(text, total, client, items, code, phone) {
+    function saveToHistory(text, total, client, items, code, phone, extraData = {}) {
       const entry = {
         id: Date.now(),
         code,
@@ -2033,6 +2149,13 @@
         total,
         summary: items.map(i => `${i.qty}x ${i.name}`).join(', '),
         items: JSON.parse(JSON.stringify(items)),
+        materials: extraData.materials || '',
+        prazo: extraData.prazo || prazo,
+        travelVal: extraData.travelVal || 0,
+        urgentVal: extraData.urgentVal || 0,
+        urgentPct: extraData.urgentPct || settings.urgentPct,
+        discountVal: extraData.discountVal || 0,
+        minApplied: !!extraData.minApplied,
         text
       };
       historyList.unshift(entry);
@@ -2051,11 +2174,281 @@
       const text = buildWhatsAppText(code);
       const client = document.getElementById('clientName').value.trim();
       const rawPhone = document.getElementById('clientPhone').value.replace(/\D/g, '');
+      const mats = (document.getElementById('materialsInput')?.value || '').trim();
       const waTarget = rawPhone.length >= 10 ? `https://wa.me/55${rawPhone}?text=` : 'https://wa.me/?text=';
 
-      saveToHistory(text, t.grandTotal, client, t.items, code, rawPhone);
+      saveToHistory(text, t.grandTotal, client, t.items, code, rawPhone, {
+        materials: mats,
+        prazo,
+        travelVal: extras.travel ? t.travelVal : 0,
+        urgentVal: extras.urgent ? t.urgentVal : 0,
+        urgentPct: settings.urgentPct,
+        discountVal: t.discountVal,
+        minApplied: t.minApplied
+      });
       closeModal('reviewModal');
       window.open(waTarget + encodeURIComponent(text), '_blank');
+    }
+
+    // ==================== GERADOR DE COMPROVANTE / RECIBO PNG (100% OFFLINE) ====================
+    function wrapTextLines(ctx, text, maxW) {
+      const words = String(text || '').split(/\s+/);
+      const lines = [];
+      let line = '';
+      words.forEach(w => {
+        const test = line ? line + ' ' + w : w;
+        if (ctx.measureText(test).width > maxW && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+      return lines.length ? lines : [''];
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generateReceiptCanvas(d) {
+      const W = 900;
+      const pad = 56;
+      const innerW = W - pad * 2;
+      const tempC = document.createElement('canvas');
+      const tctx = tempC.getContext('2d');
+      tctx.font = '500 24px "Plus Jakarta Sans", -apple-system, sans-serif';
+
+      // Pre-measure height dynamically
+      let extraLinesCount = 0;
+      if (d.minApplied) extraLinesCount++;
+      if (d.travelVal > 0) extraLinesCount++;
+      if (d.urgentVal > 0) extraLinesCount++;
+      if (d.discountVal > 0) extraLinesCount++;
+
+      const matLines = d.materials ? wrapTextLines(tctx, d.materials, innerW - 48) : [];
+      const matBlockH = d.materials ? (68 + matLines.length * 32 + 24) : 0;
+
+      const itemsBlockH = 44 + (d.items.length + extraLinesCount) * 58 + 20;
+      const totalH = 270 + 115 + itemsBlockH + matBlockH + 215 + 90;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = totalH;
+      const ctx = canvas.getContext('2d');
+
+      // Warm alabaster background
+      ctx.fillStyle = '#F5F4F0';
+      ctx.fillRect(0, 0, W, totalH);
+
+      // Dark header card
+      drawRoundRect(ctx, pad, 44, innerW, 196, 28);
+      const grad = ctx.createLinearGradient(pad, 44, pad + innerW, 240);
+      grad.addColorStop(0, '#222723');
+      grad.addColorStop(1, '#374038');
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Subtle dunes wave inside header
+      ctx.save();
+      drawRoundRect(ctx, pad, 44, innerW, 196, 28);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(168, 187, 169, 0.14)';
+      ctx.beginPath();
+      ctx.moveTo(pad, 190);
+      ctx.bezierCurveTo(pad + 220, 120, pad + 520, 210, pad + innerW, 145);
+      ctx.lineTo(pad + innerW, 245);
+      ctx.lineTo(pad, 245);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      const isPaid = d.status === 'pago';
+      ctx.fillStyle = 'rgba(245, 244, 240, 0.72)';
+      ctx.font = '600 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(isPaid ? 'RECIBO DE SERVIÇO' : 'ORÇAMENTO DE MÃO DE OBRA', pad + 34, 98);
+
+      ctx.fillStyle = '#FCFCFA';
+      ctx.font = '800 42px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(settings.name, pad + 34, 152);
+
+      ctx.fillStyle = 'rgba(245, 244, 240, 0.8)';
+      ctx.font = '500 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(settings.city, pad + 34, 192);
+
+      // Quote code & date pill on right
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#FCFCFA';
+      ctx.font = '700 26px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(d.code || '#001', pad + innerW - 34, 102);
+      ctx.fillStyle = 'rgba(245, 244, 240, 0.72)';
+      ctx.font = '500 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(d.date || new Date().toLocaleDateString('pt-BR'), pad + innerW - 34, 136);
+      ctx.textAlign = 'left';
+
+      // Client & Prazo strip
+      let y = 272;
+      drawRoundRect(ctx, pad, y, innerW, 92, 20);
+      ctx.fillStyle = '#FCFCFA';
+      ctx.fill();
+      ctx.strokeStyle = '#EAE7E0';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#848881';
+      ctx.font = '600 18px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText('CLIENTE', pad + 26, y + 34);
+      ctx.fillText('PREVISÃO', pad + innerW - 220, y + 34);
+
+      ctx.fillStyle = '#1D221E';
+      ctx.font = '700 24px "Plus Jakarta Sans", -apple-system, sans-serif';
+      const clientLabel = (d.client && d.client !== 'Cliente não informado') ? d.client : 'A informar';
+      ctx.fillText(clientLabel.slice(0, 28), pad + 26, y + 68);
+      ctx.fillText(d.prazo || 'A combinar', pad + innerW - 220, y + 68);
+
+      // Items Card
+      y += 116;
+      drawRoundRect(ctx, pad, y, innerW, itemsBlockH, 22);
+      ctx.fillStyle = '#FCFCFA';
+      ctx.fill();
+      ctx.strokeStyle = '#EAE7E0';
+      ctx.stroke();
+
+      let iy = y + 48;
+      ctx.fillStyle = '#848881';
+      ctx.font = '700 17px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText('SERVIÇOS (APENAS MÃO DE OBRA)', pad + 26, iy - 12);
+      iy += 28;
+
+      const drawLine = (left, right, accentColor = '#1D221E') => {
+        ctx.fillStyle = '#EAE7E0';
+        ctx.fillRect(pad + 26, iy - 34, innerW - 52, 1.5);
+        ctx.fillStyle = accentColor;
+        ctx.font = '600 23px "Plus Jakarta Sans", -apple-system, sans-serif';
+        const shortLeft = left.length > 36 ? left.slice(0, 35) + '…' : left;
+        ctx.fillText(shortLeft, pad + 26, iy);
+        ctx.textAlign = 'right';
+        ctx.font = '700 23px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText(right, pad + innerW - 26, iy);
+        ctx.textAlign = 'left';
+        iy += 58;
+      };
+
+      d.items.forEach(it => {
+        const q = it.unit === 'm²' ? `${it.qty} m²` : `${it.qty}x`;
+        drawLine(`${q} ${it.name}`, fmtBRL(it.qty * it.price));
+      });
+      if (d.minApplied) drawLine('Ajuste chamada mínima', fmtBRL(settings.minFee), '#4A504B');
+      if (d.travelVal > 0) drawLine('Deslocamento', '+' + fmtBRL(d.travelVal), '#4A504B');
+      if (d.urgentVal > 0) drawLine(`Urgência (+${d.urgentPct || settings.urgentPct}%)`, '+' + fmtBRL(d.urgentVal), '#4A504B');
+      if (d.discountVal > 0) drawLine('Desconto especial', '-' + fmtBRL(d.discountVal), '#38533A');
+
+      y += itemsBlockH + 20;
+
+      // Materials block (optional)
+      if (d.materials) {
+        drawRoundRect(ctx, pad, y, innerW, matBlockH - 16, 20);
+        ctx.fillStyle = '#E9ECE4';
+        ctx.fill();
+        ctx.fillStyle = '#38533A';
+        ctx.font = '700 18px "Plus Jakarta Sans", -apple-system, sans-serif';
+        ctx.fillText('MATERIAIS PARA O CLIENTE COMPRAR (NÃO INCLUSO)', pad + 26, y + 36);
+        ctx.fillStyle = '#1D221E';
+        ctx.font = '500 22px "Plus Jakarta Sans", -apple-system, sans-serif';
+        matLines.forEach((ln, idx) => ctx.fillText(ln, pad + 26, y + 70 + idx * 32));
+        y += matBlockH;
+      }
+
+      // Total & Payment card
+      drawRoundRect(ctx, pad, y, innerW, 185, 24);
+      ctx.fillStyle = '#1D221E';
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(245, 244, 240, 0.72)';
+      ctx.font = '600 20px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(isPaid ? 'VALOR PAGO' : 'TOTAL DA MÃO DE OBRA', pad + 32, y + 48);
+
+      ctx.fillStyle = '#F5F4F0';
+      ctx.font = '800 48px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.fillText(fmtBRL(d.total), pad + 32, y + 106);
+
+      ctx.fillStyle = 'rgba(245, 244, 240, 0.8)';
+      ctx.font = '500 21px "Plus Jakarta Sans", -apple-system, sans-serif';
+      const payText = (settings.pix && settings.pix.trim())
+        ? `Pagamento: Pix (${settings.pix.trim()}) ou dinheiro`
+        : 'Pagamento: Pix ou dinheiro ao finalizar o serviço';
+      ctx.fillText(payText, pad + 32, y + 154);
+
+      // Footer disclaimer
+      ctx.fillStyle = '#848881';
+      ctx.font = '500 19px "Plus Jakarta Sans", -apple-system, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Valores referentes apenas à mão de obra. Materiais por conta do cliente.', W / 2, y + 232);
+      ctx.textAlign = 'left';
+
+      return canvas;
+    }
+
+    function shareReceiptData(data) {
+      haptic(10);
+      const canvas = generateReceiptCanvas(data);
+      canvas.toBlob(async (blob) => {
+        if (!blob) { showToast('Erro ao gerar imagem'); return; }
+        const fileName = `${data.status === 'pago' ? 'recibo' : 'orcamento'}-${(data.code || '001').replace('#','')}.png`;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: `${data.status === 'pago' ? 'Recibo' : 'Orçamento'} — ${settings.name}`
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Comprovante salvo! Envie pela galeria no WhatsApp.');
+      }, 'image/png');
+    }
+
+    function shareCurrentReceipt() {
+      const t = calculateTotals();
+      if (t.items.length === 0) return;
+      const code = formatQuoteCode(settings.nextQuoteNum);
+      shareReceiptData({
+        code,
+        status: 'enviado',
+        date: new Date().toLocaleDateString('pt-BR'),
+        client: document.getElementById('clientName').value.trim(),
+        prazo,
+        items: t.items,
+        total: t.grandTotal,
+        travelVal: extras.travel ? t.travelVal : 0,
+        urgentVal: extras.urgent ? t.urgentVal : 0,
+        urgentPct: settings.urgentPct,
+        discountVal: t.discountVal,
+        minApplied: t.minApplied,
+        materials: (document.getElementById('materialsInput')?.value || '').trim()
+      });
+    }
+
+    function shareHistoryReceipt(id) {
+      const h = historyList.find(x => x.id === id);
+      if (!h) return;
+      shareReceiptData(h);
     }
 
     function copyQuote() {
@@ -2122,7 +2515,8 @@
             <div style="font-size:13px;color:var(--muted);">${esc(h.summary)}</div>
             <div class="hist-actions">
               <button class="btn-pill-sm dark" onclick="resendHistory(${h.id})">Reenviar</button>
-              <button class="btn-pill-sm" onclick="reuseHistory(${h.id})">Usar de novo</button>
+              <button class="btn-pill-sm" onclick="shareHistoryReceipt(${h.id})">${st === 'pago' ? 'Recibo' : 'Imagem'}</button>
+              <button class="btn-pill-sm" onclick="reuseHistory(${h.id})">Reusar</button>
               <button class="btn-pill-sm del" onclick="deleteHistory(${h.id})">✕</button>
             </div>
           </div>
@@ -2155,6 +2549,7 @@
       cart = {};
       (h.items || []).forEach(it => { cart[it.id] = { ...it }; });
       document.getElementById('clientName').value = h.client === 'Cliente não informado' ? '' : h.client;
+      document.getElementById('materialsInput').value = h.materials || '';
       switchScreen('orcamento');
       renderQuickCarousel();
       renderServices();
@@ -2201,6 +2596,13 @@
       document.getElementById('cfgUrgent').value = settings.urgentPct;
       document.getElementById('cfgMin').value = settings.minFee;
 
+      document.getElementById('cfgCatList').innerHTML = categories.map(cat => `
+        <span class="cat-tag-chip">
+          <span>${esc(cat)}</span>
+          ${categories.length > 1 ? `<button onclick="deleteCategory('${esc(cat)}')" title="Remover categoria">✕</button>` : ''}
+        </span>
+      `).join('');
+
       document.getElementById('cfgPriceList').innerHTML = services.map(s => `
         <div class="cfg-row">
           <div style="flex:1;min-width:0;">
@@ -2237,9 +2639,53 @@
       showToast('Preço atualizado!');
     }
 
+    function openNewCatModal() {
+      document.getElementById('newCatName').value = '';
+      openModal('newCatModal');
+      setTimeout(() => document.getElementById('newCatName').focus(), 160);
+    }
+
+    function saveNewCategory() {
+      const name = document.getElementById('newCatName').value.trim();
+      if (!name) { showToast('Digite o nome da categoria'); return; }
+      if (categories.some(c => c.toLowerCase() === name.toLowerCase())) {
+        showToast('Essa categoria já existe');
+        return;
+      }
+      categories.push(name);
+      saveJSON('orc_categories_v1', categories);
+      closeModal('newCatModal');
+      renderCategoryStrip();
+      renderConfig();
+      showToast(`Categoria "${name}" criada!`);
+    }
+
+    function deleteCategory(cat) {
+      if (categories.length <= 1) return;
+      const inUse = services.some(s => s.cat === cat);
+      if (inUse) {
+        showToast('Remova os serviços dessa categoria antes');
+        return;
+      }
+      const idx = categories.indexOf(cat);
+      if (idx === -1) return;
+      categories.splice(idx, 1);
+      saveJSON('orc_categories_v1', categories);
+      renderCategoryStrip();
+      renderConfig();
+      showToast('Categoria removida', () => {
+        categories.splice(idx, 0, cat);
+        saveJSON('orc_categories_v1', categories);
+        renderCategoryStrip();
+        renderConfig();
+      });
+    }
+
     function openNewServiceModal() {
       document.getElementById('newSvcName').value = '';
       document.getElementById('newSvcPrice').value = '';
+      document.getElementById('newSvcCat').innerHTML = categories
+        .map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
       openModal('newSvcModal');
       setTimeout(() => document.getElementById('newSvcName').focus(), 160);
     }
@@ -2280,11 +2726,14 @@
     }
 
     function resetDefaultsConfirmed() {
+      categories = [...DEFAULT_CATEGORIES];
       services = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
       settings = { ...DEFAULT_SETTINGS, nextQuoteNum: settings.nextQuoteNum || 1 };
+      saveJSON('orc_categories_v1', categories);
       saveJSON('orc_services_v1', services);
       saveJSON('orc_settings_v1', settings);
       updateGreeting();
+      renderCategoryStrip();
       renderConfig();
       renderQuickCarousel();
       renderServices();
@@ -2293,7 +2742,7 @@
     }
 
     function exportBackup() {
-      const payload = { version: 1, exportedAt: new Date().toISOString(), settings, services, historyList };
+      const payload = { version: 2, exportedAt: new Date().toISOString(), settings, categories, services, historyList };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -2311,12 +2760,15 @@
         try {
           const data = JSON.parse(reader.result);
           if (data.settings) settings = { ...DEFAULT_SETTINGS, ...data.settings };
+          if (Array.isArray(data.categories) && data.categories.length) categories = data.categories;
           if (Array.isArray(data.services)) services = mergeFeaturedMeta(data.services);
           if (Array.isArray(data.historyList)) historyList = data.historyList;
           saveJSON('orc_settings_v1', settings);
+          saveJSON('orc_categories_v1', categories);
           saveJSON('orc_services_v1', services);
           saveJSON('orc_history_v1', historyList);
           updateGreeting();
+          renderCategoryStrip();
           renderConfig();
           renderQuickCarousel();
           renderServices();
@@ -2339,6 +2791,7 @@
 
     updateGreeting();
     syncOnlineState();
+    renderCategoryStrip();
     renderQuickCarousel();
     renderServices();
     renderSummary();
